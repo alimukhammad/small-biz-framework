@@ -62,7 +62,7 @@ button,input,textarea{font:inherit}
  <div class="wrap">
   <div class="bar">
    <div>
-    <div class="brand" data-i="brand">Atlas · operating maps</div>
+    <div class="brand" data-i="brand">Business Maps</div>
     <h1 data-i="title">{{H1}}</h1>
     <p class="lede" data-i="lede">All eight areas of the company on one map. Open a station, fill in how it runs, set targets, then hand any part to an AI assistant with a ready-made prompt.</p>
    </div>
@@ -223,7 +223,7 @@ span.adue{font-size:15px;white-space:nowrap;text-align:right}
 <script>
 {
 const UI={
-brand:["Atlas · operating maps","Atlas · операционные карты"],
+brand:["Business Maps","Business Maps"],
 mapped:["of this map filled in","карты заполнено"],
 clear:["Clear and start my own","Очистить и начать свою"],
 copyAll:["Copy whole map","Скопировать всю карту"],
@@ -238,7 +238,8 @@ filled:["filled in","заполнено"],notset:["[not filled in yet]","[ещё
 value:["Value line","Линия ценности"],support:["Support line","Линия поддержки"],
 disc:["Prompts are a starting point. Check AI answers, and confirm legal and tax points with a qualified professional.","Промпты — это отправная точка. Проверяйте ответы ИИ, а юридические и налоговые вопросы уточняйте у специалиста."],
 cleared:["Map cleared","Карта очищена"],
-suite:["Atlas suite","Серия Atlas"],
+suite:["All maps","Все карты"],
+home:["Home","Главная"],about:["About this map","Об этой карте"],
 actions:["Actions","Действия"],actLede:["Turn gaps into next steps, each with an owner and a due date.","Превращайте пробелы в конкретные шаги с ответственным и сроком."],
 addAct:["Add action","Добавить"],actPh:["What needs to happen?","Что нужно сделать?"],st0:["To do","К выполнению"],st1:["Doing","В работе"],st2:["Done","Готово"],
 overdue:["Overdue","Просрочено"],due:["Due","Срок"],noActs:["No actions yet. Add the first step above.","Действий пока нет. Добавьте первый шаг выше."],
@@ -412,7 +413,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(b.id==="askFix")return copy(withCountry(fill(u("askFixP").replace("{scores}",scores()))));
  if(b.id==="backup"){const txt=JSON.stringify({app:"atlas",key:M.key,v:2,saved:new Date().toLocaleString(),data:S},null,1);
   if(inFrame)return copy(txt,u("noDl"));
-  try{const url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),x=document.createElement("a");x.href=url;x.download=`atlas-${M.key}-${(S.p.company||"backup").replace(/[^\w-]+/g,"-")}.json`;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(u("savedB"))}catch(err){copy(txt,u("noDl"))}return}
+  try{const url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),x=document.createElement("a");x.href=url;x.download=`business-maps-${M.key}-${(S.p.company||"backup").replace(/[^\w-]+/g,"-")}.json`;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(u("savedB"))}catch(err){copy(txt,u("noDl"))}return}
  if(b.id==="restore")return $("#restoreFile").click();
  if(b.id==="print"){if(inFrame)return toast(u("noPrint"));try{window.print()}catch(err){toast(u("noPrint"))}return}
 });

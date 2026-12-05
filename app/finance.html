@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas Operations Map</title>
+<title>Finance map | Business Maps</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -62,8 +62,8 @@ button,input,textarea{font:inherit}
  <div class="wrap">
   <div class="bar">
    <div>
-    <div class="brand" data-i="brand">Atlas · operating maps</div>
-    <h1 data-i="title">Operations map</h1>
+    <div class="brand" data-i="brand">Business Maps</div>
+    <h1 data-i="title">Finance map</h1>
     <p class="lede" data-i="lede">All eight areas of the company on one map. Open a station, fill in how it runs, set targets, then hand any part to an AI assistant with a ready-made prompt.</p>
    </div>
    <div class="acts">
@@ -215,7 +215,7 @@ span.adue{font-size:15px;white-space:nowrap;text-align:right}
    <ul class="alist plist" id="plist"></ul>
   </section>
   <div id="area"></div>
-  <nav class="suite" aria-label="Atlas maps"><span data-i="suite">Atlas suite</span><a href="executive.html">Executive</a><a href="people-hr.html">People & HR</a><a href="operations.html" aria-current="page">Operations</a><a href="finance.html">Finance</a><a href="marketing.html">Marketing</a></nav><p class="foot" data-i="foot">Your answers are kept in this browser only.</p>
+  <nav class="suite" aria-label="All maps"><span data-i="suite">All maps</span><a href="../" data-i="home">Home</a><a href="../finance/" data-i="about">About this map</a><a href="executive.html">Executive</a><a href="people-hr.html">People &amp; HR</a><a href="operations.html">Operations</a><a href="finance.html" aria-current="page">Finance</a><a href="marketing.html">Marketing</a></nav><p class="foot" data-i="foot">Your answers are kept in this browser only.</p>
  </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -223,7 +223,7 @@ span.adue{font-size:15px;white-space:nowrap;text-align:right}
 <script>
 {
 const UI={
-brand:["Atlas · operating maps","Atlas · операционные карты"],
+brand:["Business Maps","Business Maps"],
 mapped:["of this map filled in","карты заполнено"],
 clear:["Clear and start my own","Очистить и начать свою"],
 copyAll:["Copy whole map","Скопировать всю карту"],
@@ -238,7 +238,8 @@ filled:["filled in","заполнено"],notset:["[not filled in yet]","[ещё
 value:["Value line","Линия ценности"],support:["Support line","Линия поддержки"],
 disc:["Prompts are a starting point. Check AI answers, and confirm legal and tax points with a qualified professional.","Промпты — это отправная точка. Проверяйте ответы ИИ, а юридические и налоговые вопросы уточняйте у специалиста."],
 cleared:["Map cleared","Карта очищена"],
-suite:["Atlas suite","Серия Atlas"],
+suite:["All maps","Все карты"],
+home:["Home","Главная"],about:["About this map","Об этой карте"],
 actions:["Actions","Действия"],actLede:["Turn gaps into next steps, each with an owner and a due date.","Превращайте пробелы в конкретные шаги с ответственным и сроком."],
 addAct:["Add action","Добавить"],actPh:["What needs to happen?","Что нужно сделать?"],st0:["To do","К выполнению"],st1:["Doing","В работе"],st2:["Done","Готово"],
 overdue:["Overdue","Просрочено"],due:["Due","Срок"],noActs:["No actions yet. Add the first step above.","Действий пока нет. Добавьте первый шаг выше."],
@@ -262,85 +263,85 @@ noPrint:["Printing is blocked in this preview. Open the downloaded file to print
 
 };
 const L=(en,ru)=>[en,ru];
-const M={key:"ops",
-title:L("Operations map","Карта операций"),
-lede:L("Eight operating systems on one map, from how work flows to how risk is managed. Fill in each one, set targets, then hand any part to an AI assistant with a ready-made prompt.","Восемь операционных систем на одной карте: от движения работы до управления рисками. Заполните каждую, задайте цели и передайте любую часть ИИ-ассистенту с готовым промптом."),
-sample:L("Sample: Greenway Logistics is an example company so you can see the map working.","Пример: Greenway Logistics — демонстрационная компания, чтобы показать карту в работе."),
-valueLine:L("Delivery flow: from a clear process to a job done right","Поток исполнения: от понятного процесса до качественного результата"),
-supportLine:L("Controls that keep delivery reliable","Механизмы, которые делают исполнение надёжным"),
-askPrompt:L("Act as an experienced COO. Below is the operations map of {company} ({industry}, {size}). Our 12-month goal: {goal}.\n\n1. Name the 3 operational bottlenecks that most threaten the goal.\n2. For each, give the first fix, an owner and a deadline.\n3. List the 5 operating numbers I should review every week.\nAsk me questions where the map is unclear.\n\n","Выступи в роли опытного операционного директора. Ниже карта операций компании {company} ({industry}, {size}). Наша цель на 12 месяцев: {goal}.\n\n1. Назови 3 операционных узких места, которые сильнее всего угрожают цели.\n2. Для каждого — первое решение, ответственного и срок.\n3. Перечисли 5 операционных показателей для еженедельной проверки.\nЗадавай вопросы там, где карта неясна.\n\n")};
+const M={key:"fin",
+title:L("Finance map","Финансовая карта"),
+lede:L("Eight finance systems on one map, from the first invoice to where profit is reinvested. Fill in each one, set targets, then hand any part to an AI assistant with a ready-made prompt.","Восемь финансовых систем на одной карте: от первого счёта до реинвестирования прибыли. Заполните каждую, задайте цели и передайте любую часть ИИ-ассистенту с готовым промптом."),
+sample:L("Sample: Sakura Kitchen is an example company so you can see the map working.","Пример: Sakura Kitchen — демонстрационная компания, чтобы показать карту в работе."),
+valueLine:L("Money flow: from invoice to reinvested profit","Денежный поток: от счёта до реинвестированной прибыли"),
+supportLine:L("Planning and controls behind the numbers","Планирование и контроль, стоящие за цифрами"),
+askPrompt:L("Act as an experienced part-time CFO. Below is the finance map of {company} ({industry}, {size}). Our 12-month goal: {goal}.\n\n1. Name the 3 financial risks or leaks that most threaten the goal.\n2. For each, give the first action, an owner and a deadline.\n3. List the 5 numbers I should review every month.\nAsk me questions where the map is unclear. Mark tax points to confirm with an accountant.\n\n","Выступи в роли опытного финансового директора на частичной занятости. Ниже финансовая карта компании {company} ({industry}, {size}). Наша цель на 12 месяцев: {goal}.\n\n1. Назови 3 финансовых риска или «утечки», которые сильнее всего угрожают цели.\n2. Для каждого — первое действие, ответственного и срок.\n3. Перечисли 5 показателей для ежемесячной проверки.\nЗадавай вопросы там, где карта неясна. Отметь налоговые вопросы, которые нужно уточнить у бухгалтера.\n\n")};
 const A=[
-{id:"proc",line:0,n:L("Process Management","Управление процессами"),p:L("Write down how work gets done so it is the same every time, whoever does it.","Описать, как выполняется работа, чтобы результат был одинаковым, кто бы её ни делал."),
-pr:[L("Process inventory","Перечень процессов"),L("Standard operating procedures","Стандартные регламенты"),L("Handoffs between teams","Передача работы между командами"),L("Regular process reviews","Регулярный пересмотр процессов")],
-r:[L("Owner: operations manager","Владелец: операционный менеджер"),L("Process owners per team","Владельцы процессов в командах")],
-k:[[L("Core processes documented","Описанные ключевые процессы"),L("Documented ÷ core processes","Описанные ÷ ключевые процессы"),"100%"],[L("Process cycle time","Время цикла процесса"),L("Average time from start to finish","Среднее время от начала до конца"),"—"],[L("Errors at handoffs","Ошибки при передаче"),L("Handoff errors per month","Ошибки передачи в месяц"),"—"]],
-f:[L("Your 5 most repeated processes","5 самых частых процессов"),L("Which ones are written down","Какие из них описаны"),L("Where handoffs go wrong","Где сбоит передача работы"),L("Tools used to run the work","Инструменты для управления работой")],
-q:[L("Write an SOP for this process at {company}: {f0}. Include steps, an owner per step, tools ({f3}) and what “done” means.","Напиши регламент для процесса в {company}: {f0}. Укажи шаги, ответственного за шаг, инструменты ({f3}) и критерий готовности."),
-L("Handoffs go wrong here: {f2}. Design a handoff checklist and a simple rule for who owns the work at each point.","Передача работы сбоит здесь: {f2}. Составь чек-лист передачи и простое правило, кто отвечает за работу на каждом этапе."),
-L("We have these processes documented: {f1}. Rank the undocumented ones from {f0} by risk and write a 4-week plan to document them.","У нас описаны процессы: {f1}. Ранжируй неописанные процессы из списка {f0} по риску и составь план на 4 недели по их описанию.")]},
-{id:"res",line:0,n:L("Resource Planning","Планирование ресурсов"),p:L("Match people, equipment and time to the work coming in.","Сопоставлять людей, оборудование и время с объёмом поступающей работы."),
-pr:[L("Demand forecast","Прогноз спроса"),L("Capacity and scheduling","Мощности и расписание"),L("Equipment and inventory","Оборудование и запасы"),L("Peak and overflow plans","Планы на пиковые нагрузки")],
-r:[L("Owner: operations or planning lead","Владелец: руководитель операций или планирования"),L("Team leads","Руководители команд")],
-k:[[L("Utilization","Загрузка"),L("Hours used ÷ hours available","Использованные часы ÷ доступные часы"),"≈75–85%"],[L("Schedule changes","Изменения расписания"),L("Last-minute changes per week","Срочные изменения в неделю"),"—"],[L("Stock-outs","Нехватка запасов"),L("Times a needed item ran out per month","Случаи нехватки в месяц"),"0"]],
-f:[L("Weekly capacity (hours, vehicles, units)","Недельная мощность (часы, машины, единицы)"),L("How work is scheduled today","Как сейчас планируется работа"),L("Busiest periods of the year","Самые загруженные периоды года"),L("Key equipment and stock","Ключевое оборудование и запасы")],
-q:[L("We have {f0} of weekly capacity in a {size} team. Build a capacity plan and tell me at what volume we must add resources.","У нас недельная мощность {f0} при команде {size}. Составь план мощностей и скажи, при каком объёме нужно добавлять ресурсы."),
-L("Our busiest periods are {f2}. Write a peak-season plan: staffing, overtime, temporary help and customer messaging.","Самые загруженные периоды: {f2}. Составь план на пиковый сезон: персонал, переработки, временная помощь и коммуникация с клиентами."),
-L("Work is scheduled like this today: {f1}. Suggest a simpler scheduling method and a tool that fits a {industry} business.","Сейчас работа планируется так: {f1}. Предложи более простой метод планирования и инструмент для бизнеса в сфере «{industry}».")]},
-{id:"sup",line:0,n:L("Supplier Management","Управление поставщиками"),p:L("Choose, manage and back up the suppliers you depend on.","Выбирать поставщиков, управлять ими и иметь запасные варианты."),
-pr:[L("Supplier selection","Выбор поставщиков"),L("Contracts and service levels","Договоры и уровни сервиса"),L("Ordering and receiving","Заказ и приёмка"),L("Supplier reviews and backups","Оценка поставщиков и резервные варианты")],
-r:[L("Owner: procurement or operations lead","Владелец: закупки или операционный руководитель"),L("Finance for payment terms","Финансы (условия оплаты)")],
-k:[[L("Supplier on-time delivery","Своевременность поставок"),L("On-time deliveries ÷ all deliveries","Поставки в срок ÷ все поставки"),"≈95%+"],[L("Critical items with a backup","Критичные позиции с резервом"),L("Items with 2+ suppliers ÷ critical items","Позиции с 2+ поставщиками ÷ критичные"),"100%"],[L("Purchase cost trend","Динамика закупочных цен"),L("Change in unit cost vs last year","Изменение цены за единицу к прошлому году"),"—"]],
-f:[L("Top suppliers and what they provide","Ключевые поставщики и что они поставляют"),L("Items with only one supplier","Позиции с единственным поставщиком"),L("Recent supplier problems","Недавние проблемы с поставщиками"),L("Payment terms with suppliers","Условия оплаты поставщикам")],
-q:[L("Create a supplier scorecard for {company} with 5 criteria and weights. Our top suppliers: {f0}.","Создай карту оценки поставщиков для {company} с 5 критериями и весами. Наши ключевые поставщики: {f0}."),
-L("These items have only one supplier: {f1}. Give a plan to find and test backups within 90 days.","У этих позиций единственный поставщик: {f1}. Дай план поиска и проверки резервных поставщиков за 90 дней."),
-L("Recent supplier problems: {f2}. Draft a firm but polite message to the supplier and the service terms we should ask for.","Недавние проблемы с поставщиком: {f2}. Составь твёрдое, но вежливое письмо поставщику и условия сервиса, которые стоит запросить.")]},
-{id:"deliv",line:0,n:L("Service Delivery","Оказание услуг"),p:L("Deliver to customers on time, as promised, and keep them informed.","Выполнять обещанное клиентам в срок и держать их в курсе."),
-pr:[L("Order intake","Приём заказов"),L("Job tracking and status updates","Отслеживание и статусы заказов"),L("Customer communication","Коммуникация с клиентами"),L("Handling delays and complaints","Работа с задержками и жалобами")],
-r:[L("Owner: delivery or service manager","Владелец: руководитель исполнения или сервиса"),L("Front-line team","Линейный персонал")],
-k:[[L("On-time delivery","Выполнение в срок"),L("Jobs on time ÷ all jobs","Заказы в срок ÷ все заказы"),"≈95%+"],[L("First-time-right rate","Доля выполненного с первого раза"),L("Jobs with no redo ÷ all jobs","Заказы без переделок ÷ все заказы"),"≈95%+"],[L("Complaint resolution time","Время решения жалобы"),L("Average hours to close a complaint","Среднее число часов до закрытия"),"—"]],
-f:[L("Steps from order to delivery","Шаги от заказа до выполнения"),L("How customers get status updates","Как клиенты узнают статус"),L("Most common causes of delay","Частые причины задержек"),L("How complaints are handled","Как обрабатываются жалобы")],
-q:[L("Map this order-to-delivery flow at {company}: {f0}. Point out waiting time and steps we could remove.","Опиши поток от заказа до выполнения в {company}: {f0}. Укажи ожидания и шаги, которые можно убрать."),
-L("Write automated status messages for each stage of our delivery, for a {industry} business. Today updates work like this: {f1}.","Напиши автоматические сообщения о статусе для каждого этапа исполнения в сфере «{industry}». Сейчас статусы сообщаются так: {f1}."),
-L("Common delays: {f2}. Suggest root causes and 3 fixes, plus a script for telling customers about a delay.","Частые задержки: {f2}. Предложи причины и 3 решения, а также сценарий, как сообщать клиентам о задержке.")]},
-{id:"qual",line:0,n:L("Quality Management","Управление качеством"),p:L("Set the standard, check against it, and fix problems at the root.","Задать стандарт, проверять соответствие и устранять причины проблем."),
-pr:[L("Quality standards and checklists","Стандарты качества и чек-листы"),L("Inspections and spot checks","Проверки и выборочный контроль"),L("Defect tracking","Учёт дефектов"),L("Root-cause fixes","Устранение первопричин")],
-r:[L("Owner: quality or operations lead","Владелец: руководитель по качеству или операциям"),L("Every team member","Каждый сотрудник")],
-k:[[L("Defect rate","Доля брака"),L("Defective jobs ÷ all jobs","Заказы с дефектами ÷ все заказы"),"≈<2%"],[L("Cost of rework","Стоимость переделок"),L("Cost of redoing work per month","Затраты на переделки в месяц"),"—"],[L("Customer satisfaction","Удовлетворённость клиентов"),L("Share of satisfied survey answers","Доля довольных ответов"),"≈90%+"]],
-f:[L("What “good” looks like for your work","Как выглядит «хорошо» в вашей работе"),L("How quality is checked today","Как сейчас проверяется качество"),L("Most frequent defects","Самые частые дефекты"),L("What a mistake costs you","Во что вам обходится ошибка")],
-q:[L("Turn this quality standard into a checklist for {company}: {f0}.","Преврати этот стандарт качества в чек-лист для {company}: {f0}."),
-L("Our most frequent defects: {f2}. Run a 5-whys analysis for each and propose a fix that stops it coming back.","Наши частые дефекты: {f2}. Проведи анализ «5 почему» для каждого и предложи решение, которое не даст им повториться."),
-L("Quality is checked like this today: {f1}. Design a light inspection routine that fits a {size} team.","Сейчас качество проверяется так: {f1}. Разработай простую систему проверок для команды ({size}).")]},
-{id:"perf",line:1,n:L("Performance Measurement","Измерение эффективности"),p:L("Track the few numbers that show whether operations are healthy.","Отслеживать несколько показателей, которые показывают здоровье операций."),
-pr:[L("Choosing operating KPIs","Выбор операционных KPI"),L("Collecting data","Сбор данных"),L("Weekly operations review","Еженедельный операционный разбор"),L("Turning findings into actions","Превращение выводов в действия")],
-r:[L("Owner: operations manager","Владелец: операционный менеджер"),L("Data or admin support","Поддержка по данным или администрированию")],
-k:[[L("KPIs reported on time","KPI, представленные в срок"),L("Weekly reports sent ÷ weeks","Отправленные отчёты ÷ недели"),"100%"],[L("Actions closed","Закрытые действия"),L("Review actions done ÷ actions agreed","Выполненные ÷ согласованные действия"),"≈80%+"],[L("Revenue per employee","Выручка на сотрудника"),L("Revenue ÷ headcount","Выручка ÷ численность"),"—"]],
-f:[L("Numbers you track today","Какие показатели вы отслеживаете"),L("Where the data comes from","Откуда берутся данные"),L("How often you review them","Как часто вы их разбираете"),L("Decisions made without data","Решения, принимаемые без данных")],
-q:[L("Pick the 8 most useful operating KPIs for a {industry} business ({size}). We track today: {f0}. Explain each in one line.","Выбери 8 самых полезных операционных KPI для бизнеса в сфере «{industry}» ({size}). Сейчас мы отслеживаем: {f0}. Объясни каждый в одной строке."),
-L("Design a 30-minute weekly operations review agenda for {company}, using data from {f1}.","Составь повестку 30-минутного еженедельного операционного разбора для {company} на данных из {f1}."),
-L("We make these decisions without data: {f3}. Suggest the simplest way to measure what each one needs.","Мы принимаем эти решения без данных: {f3}. Предложи самый простой способ измерять то, что нужно для каждого.")]},
-{id:"risk",line:1,n:L("Risk Management","Управление рисками"),p:L("Spot what could stop the business and prepare before it happens.","Замечать, что может остановить бизнес, и готовиться заранее."),
-pr:[L("Risk register","Реестр рисков"),L("Business continuity plan","План непрерывности бизнеса"),L("Health and safety","Охрана труда"),L("Insurance review","Проверка страхования")],
-r:[L("Owner: founder or COO","Владелец: основатель или COO"),L("Team leads report risks","Руководители команд сообщают о рисках")],
-k:[[L("Top risks with an owner","Главные риски с ответственным"),L("Risks with owner and plan ÷ top risks","Риски с ответственным и планом ÷ главные риски"),"100%"],[L("Incidents per month","Инциденты в месяц"),L("Count of safety or service incidents","Число инцидентов безопасности или сервиса"),"—"],[L("Recovery time","Время восстановления"),L("Hours to restore service after an incident","Часы до восстановления после инцидента"),"—"]],
-f:[L("Top 5 things that could stop the business","5 вещей, которые могут остановить бизнес"),L("Past incidents and what happened","Прошлые инциденты и их последствия"),L("Insurance you have","Какая у вас страховка"),L("Safety rules in place","Действующие правила безопасности")],
-q:[L("Build a risk register for {company} from these risks: {f0}. Score likelihood and impact from 1 to 5 and suggest a response for each.","Составь реестр рисков для {company} на основе: {f0}. Оцени вероятность и влияние от 1 до 5 и предложи реакцию на каждый риск."),
-L("Write a one-page continuity plan for our biggest risk among: {f0}. Include triggers, the first 24 hours and owners.","Напиши одностраничный план непрерывности для главного риска из списка: {f0}. Укажи триггеры, первые 24 часа и ответственных."),
-L("We have this insurance: {f2}. What gaps might a {industry} business have? Mark what to confirm with a broker.","У нас такая страховка: {f2}. Какие пробелы могут быть у бизнеса в сфере «{industry}»? Отметь, что уточнить у брокера.")]},
-{id:"org",line:1,n:L("Organizational Structure","Организационная структура"),p:L("Make it clear who owns what, who decides and who reports to whom.","Сделать понятным, кто за что отвечает, кто принимает решения и кому подчиняется."),
-pr:[L("Org chart","Организационная схема"),L("Roles and responsibilities","Роли и зоны ответственности"),L("Decision rights","Права на принятие решений"),L("Team meetings and communication","Командные встречи и коммуникация")],
-r:[L("Owner: founder or CEO","Владелец: основатель или CEO"),L("Managers keep it current","Руководители поддерживают актуальность")],
-k:[[L("Managers' span of control","Норма управляемости"),L("Direct reports per manager","Подчинённые на руководителя"),"≈5–8"],[L("Roles with a written description","Роли с письменным описанием"),L("Described roles ÷ all roles","Описанные роли ÷ все роли"),"100%"],[L("Decisions escalated to the founder","Решения, передаваемые основателю"),L("Decisions per week that reach the founder","Решения в неделю, доходящие до основателя"),"—"]],
-f:[L("Teams and who leads them","Команды и их руководители"),L("Decisions that always reach the founder","Решения, которые всегда доходят до основателя"),L("Where responsibility is unclear","Где ответственность неясна"),L("Regular meetings","Регулярные встречи")],
-q:[L("Draw a simple org chart in text for {company} ({size}) from: {f0}. Suggest one change that would make it run better.","Нарисуй простую оргструктуру текстом для {company} ({size}) на основе: {f0}. Предложи одно изменение, которое улучшит работу."),
-L("These decisions always reach the founder: {f1}. Build a decision-rights table: who decides, who is consulted, who is told.","Эти решения всегда доходят до основателя: {f1}. Составь таблицу прав на решения: кто решает, с кем советуются, кого информируют."),
-L("Responsibility is unclear here: {f2}. Write a RACI chart that settles it.","Ответственность неясна здесь: {f2}. Составь матрицу RACI, которая это решит.")]}
+{id:"rev",line:0,n:L("Revenue & Receivables","Выручка и дебиторка"),p:L("Bill correctly and on time, and collect the money you are owed.","Выставлять счета правильно и вовремя и получать причитающиеся деньги."),
+pr:[L("Pricing and quotes","Цены и коммерческие предложения"),L("Invoicing","Выставление счетов"),L("Payment methods","Способы оплаты"),L("Collections and reminders","Сбор оплат и напоминания")],
+r:[L("Owner: finance lead or founder","Владелец: финансовый руководитель или основатель"),L("Bookkeeper","Бухгалтер")],
+k:[[L("Days sales outstanding","Оборачиваемость дебиторки (DSO)"),L("Receivables ÷ revenue × days","Дебиторка ÷ выручка × дни"),"≈30–45"],[L("Overdue share","Доля просрочки"),L("Overdue receivables ÷ all receivables","Просроченная ÷ вся дебиторка"),"≈<10%"],[L("Revenue growth","Рост выручки"),L("This period vs same period last year","Текущий период к прошлому году"),"—"]],
+f:[L("Main revenue streams and their share","Основные источники выручки и их доля"),L("Payment terms you give customers","Условия оплаты для клиентов"),L("How you chase late payers","Как вы работаете с должниками"),L("Biggest unpaid amounts now","Крупнейшие неоплаченные суммы сейчас")],
+q:[L("Act as a part-time CFO for {company}. Revenue streams: {f0}. Which ones should we grow, fix or drop, and why?","Выступи в роли финансового директора {company}. Источники выручки: {f0}. Какие развивать, исправлять или закрыть и почему?"),
+L("Our payment terms are {f1}. Draft a polite 3-step reminder sequence for late invoices, with timing.","Наши условия оплаты: {f1}. Составь вежливую последовательность из 3 напоминаний о просрочке с графиком отправки."),
+L("These amounts are unpaid: {f3}. Rank them by risk and suggest how to recover each.","Эти суммы не оплачены: {f3}. Ранжируй их по риску и предложи, как вернуть каждую.")]},
+{id:"exp",line:0,n:L("Expenses & Payables","Расходы и кредиторка"),p:L("Control what you spend and pay suppliers on terms that protect cash.","Контролировать расходы и платить поставщикам на условиях, которые берегут деньги."),
+pr:[L("Spending approvals","Согласование расходов"),L("Supplier bills and payment runs","Счета поставщиков и платёжные дни"),L("Recurring costs and subscriptions","Регулярные расходы и подписки"),L("Cost reviews","Пересмотр затрат")],
+r:[L("Owner: finance lead","Владелец: финансовый руководитель"),L("Budget holders","Держатели бюджетов")],
+k:[[L("Operating costs share","Доля операционных расходов"),L("Operating costs ÷ revenue","Операционные расходы ÷ выручка"),"—"],[L("Days payables outstanding","Оборачиваемость кредиторки (DPO)"),L("Payables ÷ cost of sales × days","Кредиторка ÷ себестоимость × дни"),"≈30–45"],[L("Unplanned spend","Внеплановые расходы"),L("Spend outside budget ÷ total spend","Расходы вне бюджета ÷ все расходы"),"≈<5%"]],
+f:[L("Biggest monthly costs","Крупнейшие ежемесячные расходы"),L("Who can approve spending, and limits","Кто согласует расходы и лимиты"),L("Subscriptions and recurring costs","Подписки и регулярные расходы"),L("Payment terms you get from suppliers","Условия оплаты от поставщиков")],
+q:[L("Here are our biggest monthly costs: {f0}. Find 5 ways to cut 10% without hurting quality at a {industry} business.","Вот наши крупнейшие ежемесячные расходы: {f0}. Найди 5 способов сократить их на 10% без потери качества в сфере «{industry}»."),
+L("Design a simple spending approval policy for a {size} team. Current rules: {f1}.","Разработай простую политику согласования расходов для команды ({size}). Текущие правила: {f1}."),
+L("Review these subscriptions: {f2}. Flag ones to cancel, merge or renegotiate.","Проанализируй эти подписки: {f2}. Отметь, что отменить, объединить или пересогласовать.")]},
+{id:"acc",line:0,n:L("Accounting & Close","Учёт и закрытие месяца"),p:L("Keep accurate books and close each month fast enough to act on it.","Вести точный учёт и закрывать месяц достаточно быстро, чтобы успеть действовать."),
+pr:[L("Bookkeeping and categories","Бухучёт и статьи"),L("Bank reconciliation","Сверка с банком"),L("Month-end close","Закрытие месяца"),L("Monthly management report","Ежемесячный управленческий отчёт")],
+r:[L("Owner: bookkeeper or accountant","Владелец: бухгалтер"),L("Founder reviews the report","Основатель проверяет отчёт")],
+k:[[L("Days to close","Дней на закрытие месяца"),L("Working days after month end","Рабочих дней после конца месяца"),"≈5–10"],[L("Reconciled accounts","Сверенные счета"),L("Accounts reconciled ÷ all accounts","Сверенные ÷ все счета"),"100%"],[L("Corrections after close","Исправления после закрытия"),L("Entries fixed after the month closed","Проводки, исправленные после закрытия"),"0"]],
+f:[L("Accounting software and who uses it","Учётная программа и кто в ней работает"),L("When the month is closed today","Когда сейчас закрывается месяц"),L("Reports you get each month","Какие отчёты вы получаете ежемесячно"),L("Numbers you do not trust","Цифры, которым вы не доверяете")],
+q:[L("Create a month-end close checklist for {company}, using {f0}, with an owner and a target day for each task.","Составь чек-лист закрытия месяца для {company} в программе {f0} с ответственным и плановым днём для каждой задачи."),
+L("Design a one-page monthly management report for a {industry} business: sections, numbers and one chart. We get today: {f2}.","Разработай одностраничный ежемесячный управленческий отчёт для бизнеса в сфере «{industry}»: разделы, показатели и один график. Сейчас мы получаем: {f2}."),
+L("We do not trust these numbers: {f3}. List likely causes and the checks that would fix them.","Мы не доверяем этим цифрам: {f3}. Перечисли вероятные причины и проверки, которые это исправят.")]},
+{id:"cash",line:0,n:L("Cash Management","Управление денежными средствами"),p:L("Always know how much cash you have, will have, and how long it lasts.","Всегда знать, сколько денег есть, сколько будет и на сколько их хватит."),
+pr:[L("13-week cash forecast","Прогноз движения денег на 13 недель"),L("Cash reserve policy","Политика резервов"),L("Bank accounts and credit lines","Банковские счета и кредитные линии"),L("Payment timing","Планирование платежей")],
+r:[L("Owner: founder or finance lead","Владелец: основатель или финансовый руководитель"),L("Bookkeeper updates the forecast","Бухгалтер обновляет прогноз")],
+k:[[L("Cash runway","Запас денежных средств"),L("Cash ÷ monthly net burn","Деньги ÷ чистый расход в месяц"),L("6+ mo","6+ мес")],[L("Forecast accuracy","Точность прогноза"),L("Actual cash ÷ forecast cash","Фактические ÷ прогнозные деньги"),"≈90–110%"],[L("Cash conversion cycle","Цикл оборота денежных средств"),L("DSO + days of stock − DPO","DSO + дни запасов − DPO"),"—"]],
+f:[L("Cash on hand today","Деньги на счетах сейчас"),L("Average monthly cash in and out","Средний ежемесячный приход и расход"),L("Credit lines or loans available","Доступные кредитные линии или займы"),L("Large payments due in the next 3 months","Крупные платежи в ближайшие 3 месяца")],
+q:[L("Build a 13-week cash forecast template for {company}. Cash today: {f0}. Monthly in and out: {f1}. Large payments coming: {f3}.","Составь шаблон прогноза движения денег на 13 недель для {company}. Деньги сейчас: {f0}. Ежемесячный приход и расход: {f1}. Крупные платежи: {f3}."),
+L("Calculate our runway from {f0} cash and {f1} monthly flows, and list 5 ways to extend it.","Рассчитай запас денег при остатке {f0} и ежемесячных потоках {f1} и предложи 5 способов его увеличить."),
+L("Suggest a cash reserve policy for a {size} {industry} business, given these credit options: {f2}.","Предложи политику денежных резервов для компании ({size}, сфера «{industry}») с учётом кредитных возможностей: {f2}.")]},
+{id:"cap",line:0,n:L("Capital Allocation","Распределение капитала"),p:L("Put profit and investment where they earn the best return.","Направлять прибыль и инвестиции туда, где они дают лучшую отдачу."),
+pr:[L("Investment ideas list","Список инвестиционных идей"),L("Return and payback checks","Оценка доходности и окупаемости"),L("Approval of large spends","Согласование крупных расходов"),L("Review after investment","Проверка результатов после вложений")],
+r:[L("Owner: founder or CEO","Владелец: основатель или CEO"),L("Finance lead prepares the numbers","Финансовый руководитель готовит расчёты")],
+k:[[L("Return on investment","Окупаемость инвестиций (ROI)"),L("Gain from investment ÷ cost","Доход от вложения ÷ затраты"),"—"],[L("Payback period","Срок окупаемости"),L("Months until investment is earned back","Месяцы до возврата вложений"),"—"],[L("Reinvestment rate","Доля реинвестирования"),L("Profit reinvested ÷ net profit","Реинвестированная ÷ чистая прибыль"),"—"]],
+f:[L("Investments you are considering","Какие вложения вы рассматриваете"),L("Budget available to invest","Доступный бюджет на вложения"),L("Past investments and results","Прошлые вложения и их результаты"),L("Minimum return you accept","Минимальная приемлемая доходность")],
+q:[L("Compare these investment ideas for {company}: {f0}. With {f1} to invest and a minimum return of {f3}, rank them and show payback for each.","Сравни инвестиционные идеи {company}: {f0}. При бюджете {f1} и минимальной доходности {f3} ранжируй их и покажи срок окупаемости каждой."),
+L("Review our past investments: {f2}. What lessons should shape our next decisions?","Проанализируй наши прошлые вложения: {f2}. Какие выводы должны повлиять на следующие решения?"),
+L("Write a one-page investment request template for a {size} team, with the numbers a founder needs to decide.","Составь одностраничный шаблон заявки на инвестиции для команды ({size}) с цифрами, нужными основателю для решения.")]},
+{id:"plan",line:1,n:L("Financial Planning","Финансовое планирование"),p:L("Turn goals into a budget and forecast you check against every month.","Превращать цели в бюджет и прогноз, которые сверяются каждый месяц."),
+pr:[L("Annual budget","Годовой бюджет"),L("Rolling forecast","Скользящий прогноз"),L("Budget vs actual review","Сравнение плана и факта"),L("Scenarios: base, best, worst","Сценарии: базовый, лучший, худший")],
+r:[L("Owner: finance lead","Владелец: финансовый руководитель"),L("Team leads own their budget lines","Руководители отвечают за свои статьи")],
+k:[[L("Budget variance","Отклонение от бюджета"),L("(Actual − budget) ÷ budget","(Факт − бюджет) ÷ бюджет"),"≈±5%"],[L("Gross margin","Валовая маржа"),L("(Revenue − direct costs) ÷ revenue","(Выручка − прямые затраты) ÷ выручка"),"—"],[L("Net profit margin","Чистая маржа"),L("Net profit ÷ revenue","Чистая прибыль ÷ выручка"),"≈10–20%"]],
+f:[L("Revenue and cost last year","Выручка и затраты за прошлый год"),L("Main assumptions for next year","Основные допущения на следующий год"),L("How budget is checked today","Как сейчас контролируется бюджет"),L("Biggest uncertainty in the plan","Главная неопределённость в плане")],
+q:[L("Build a 12-month budget outline for {company} ({industry}). Last year: {f0}. Assumptions: {f1}. Show it month by month.","Составь структуру бюджета на 12 месяцев для {company} (сфера «{industry}»). Прошлый год: {f0}. Допущения: {f1}. Покажи помесячно."),
+L("Create base, best and worst-case scenarios around this uncertainty: {f3}. Show the effect on profit and cash.","Построй базовый, оптимистичный и пессимистичный сценарии вокруг этой неопределённости: {f3}. Покажи влияние на прибыль и деньги."),
+L("Design a 45-minute monthly budget-vs-actual meeting for a {size} team. Today we check the budget like this: {f2}.","Разработай 45-минутную ежемесячную встречу «план-факт» для команды ({size}). Сейчас бюджет контролируется так: {f2}.")]},
+{id:"tax",line:1,n:L("Tax Compliance","Налоги"),p:L("File and pay taxes correctly and on time, with no surprises.","Правильно и вовремя подавать отчётность и платить налоги без сюрпризов."),
+pr:[L("Tax calendar","Налоговый календарь"),L("Sales tax or VAT","Налог с продаж или НДС"),L("Payroll taxes","Налоги с фонда оплаты труда"),L("Annual returns and records","Годовая отчётность и документы")],
+r:[L("Owner: accountant or tax advisor","Владелец: бухгалтер или налоговый консультант"),L("Founder signs off","Основатель утверждает")],
+k:[[L("Filings on time","Отчётность в срок"),L("Deadlines met ÷ all deadlines","Соблюдённые сроки ÷ все сроки"),"100%"],[L("Penalties paid","Уплаченные штрафы"),L("Tax penalties per year","Налоговые штрафы в год"),"0"],[L("Tax set aside","Резерв на налоги"),L("Tax reserve ÷ expected tax bill","Резерв ÷ ожидаемая сумма налогов"),"100%"]],
+f:[L("Taxes you pay and where","Какие налоги вы платите и где"),L("Filing deadlines","Сроки сдачи отчётности"),L("Who prepares returns","Кто готовит отчётность"),L("Past tax problems","Прошлые налоговые проблемы")],
+q:[L("Build a 12-month tax calendar for {company} from these taxes and deadlines: {f0}; {f1}. Mark everything to confirm with an accountant.","Составь налоговый календарь на 12 месяцев для {company} на основе налогов и сроков: {f0}; {f1}. Отметь всё, что нужно подтвердить у бухгалтера."),
+L("Suggest a simple way to set money aside each month for taxes, for a {industry} business with these taxes: {f0}.","Предложи простой способ ежемесячно откладывать деньги на налоги для бизнеса в сфере «{industry}» с такими налогами: {f0}."),
+L("We had these tax problems before: {f3}. What controls would stop them happening again?","Раньше у нас были такие налоговые проблемы: {f3}. Какие меры контроля не дадут им повториться?")]},
+{id:"struct",line:1,n:L("Capital Structure","Структура капитала"),p:L("Fund the business with the right mix of owner money, loans and investors.","Финансировать бизнес правильным сочетанием собственных средств, займов и инвесторов."),
+pr:[L("Owner equity and drawings","Капитал и изъятия собственника"),L("Loans and leases","Кредиты и лизинг"),L("Outside investors","Внешние инвесторы"),L("Funding plan for growth","План финансирования роста")],
+r:[L("Owner: founder","Владелец: основатель"),L("Accountant and bank contact","Бухгалтер и контакт в банке")],
+k:[[L("Debt to equity","Соотношение долга и капитала"),L("Total debt ÷ owner equity","Общий долг ÷ собственный капитал"),"—"],[L("Interest cover","Покрытие процентов"),L("Operating profit ÷ interest paid","Операционная прибыль ÷ проценты"),"≈3×+"],[L("Cost of borrowing","Стоимость заимствований"),L("Average interest rate on debt","Средняя ставка по долгу"),"—"]],
+f:[L("Loans and leases today","Кредиты и лизинг сейчас"),L("Owner money put in so far","Вложенные собственником средства"),L("Funding needed in the next 12 months","Потребность в финансировании на 12 месяцев"),L("Funding options you are open to","Приемлемые варианты финансирования")],
+q:[L("We need {f2} in the next 12 months. Compare these options for a {industry} business: {f3}. Show cost, risk and control for each.","Нам нужно {f2} в ближайшие 12 месяцев. Сравни варианты для бизнеса в сфере «{industry}»: {f3}. Покажи стоимость, риск и контроль для каждого."),
+L("Review our current debt: {f0}. Should we refinance, repay early or keep it? Explain the numbers.","Проанализируй наш текущий долг: {f0}. Стоит ли рефинансировать, погасить досрочно или оставить? Объясни расчёты."),
+L("Draft a one-page funding request for a bank, for {company}, based on our goal: {goal}.","Составь одностраничную заявку на финансирование в банк для {company}, исходя из цели: {goal}.")]}
 ];
-const SAMPLE={p:{company:L("Greenway Logistics","Greenway Logistics"),industry:L("regional delivery","региональная доставка"),size:L("60 people, 22 vans","60 человек, 22 фургона"),goal:L("Reach 97% on-time delivery with no extra headcount","Достичь 97% доставок в срок без увеличения штата"),by:L("Operations manager","Операционный менеджер")},
-a:{proc:{f:[L("Route planning, loading, delivery, returns, invoicing","Планирование маршрутов, погрузка, доставка, возвраты, выставление счетов"),L("Loading only","Только погрузка"),L("Warehouse to drivers at 6 am: missing parcels","Склад → водители в 6 утра: теряются посылки"),L("Spreadsheets, WhatsApp, a routing app","Таблицы, WhatsApp, приложение для маршрутов")],t:["100%","",""]},
-res:{f:[L("22 vans, 1,800 drops a week","22 фургона, 1 800 доставок в неделю"),"",L("November–December, Easter","Ноябрь–декабрь, Пасха"),""],t:["85%","",""]},
-deliv:{f:["","",L("Late loading, wrong addresses, traffic","Поздняя погрузка, неверные адреса, пробки"),""],t:["97%","98%","24"]}}};
-SAMPLE.s=[2, 3, 2, 3, 2, 1, 1, 3];SAMPLE.c={proc:["20%","",""],res:["91%","",""],deliv:["92%","95%","40"]};
-SAMPLE.acts=[["proc",L("Write the SOP for morning loading","Написать регламент утренней погрузки"),L("Warehouse lead","Руководитель склада"),-1,1],["deliv",L("Add an address check at order intake","Добавить проверку адреса при приёме заказа"),L("Customer service lead","Руководитель клиентского сервиса"),6,0],["risk",L("List the top 5 risks with an owner each","Составить список 5 главных рисков с ответственными"),L("Operations manager","Операционный менеджер"),10,0],["perf",L("Start a 30-minute weekly operations review","Запустить 30-минутный еженедельный операционный разбор"),L("Operations manager","Операционный менеджер"),-6,2]];
+const SAMPLE={p:{company:L("Sakura Kitchen","Sakura Kitchen"),industry:L("restaurants","рестораны"),size:L("25 people, 2 restaurants","25 человек, 2 ресторана"),goal:L("Reach a 12% net margin and 6 months of cash","Выйти на чистую маржу 12% и запас денег на 6 месяцев"),by:L("Owner","Владелец")},
+a:{exp:{f:[L("Food 31%, staff 34%, rent 9%, delivery app fees 6%","Продукты 31%, персонал 34%, аренда 9%, комиссии сервисов доставки 6%"),L("Owner approves anything over $500","Владелец согласует всё свыше $500"),"",L("30 days with the main food supplier","30 дней у основного поставщика продуктов")],t:["","30","3%"]},
+cash:{f:[L("$48,000","$48 000"),L("In $142k, out $136k","Приход $142 тыс., расход $136 тыс."),"",L("New oven $14k in March, tax $9k in April","Новая печь $14 тыс. в марте, налог $9 тыс. в апреле")],t:[L("6 mo","6 мес"),"95%",""]},
+plan:{f:[L("Revenue $1.62M, costs $1.55M","Выручка $1,62 млн, затраты $1,55 млн"),"","",L("Food prices","Цены на продукты")],t:["±5%","68%","12%"]}}};
+SAMPLE.s=[3, 3, 2, 3, 1, 2, 4, 2];SAMPLE.c={exp:["","38","7%"],cash:["","88%",""],plan:["±9%","64%","4%"]};
+SAMPLE.acts=[["cash",L("Build the 13-week cash forecast","Построить прогноз денег на 13 недель"),L("Bookkeeper","Бухгалтер"),3,1],["exp",L("Renegotiate the delivery app commission","Пересогласовать комиссию сервиса доставки"),L("Restaurant owner","Владелец ресторана"),-4,0],["acc",L("Close the books by day 7 each month","Закрывать месяц до 7-го числа"),L("Bookkeeper","Бухгалтер"),20,0],["tax",L("Put all tax deadlines in a shared calendar","Внести все налоговые сроки в общий календарь"),L("Accountant","Бухгалтер"),-12,2]];
 
 const UZ={
 tax:{h:L("Taxes","Налоги"),b:[L("General regime: corporate income tax 15% and VAT 12%. Companies with turnover above UZS 1 billion are VAT payers.","Общий режим: налог на прибыль 15% и НДС 12%. Плательщики НДС — компании с оборотом свыше 1 млрд сумов."),L("Simplified regime: a 4% turnover tax replaces corporate income tax and VAT.","Упрощённый режим: налог с оборота 4% заменяет налог на прибыль и НДС."),L("From 1 January 2026, individual entrepreneurs and self-employed people with turnover up to UZS 1 billion pay a 1% turnover tax.","С 1 января 2026 года ИП и самозанятые с оборотом до 1 млрд сумов платят налог с оборота 1%."),L("From 2026 the tax authority pre-fills returns for personal income tax, social tax, VAT and turnover tax. Check them before they are filed.","С 2026 года налоговая сама готовит отчёты по НДФЛ, социальному налогу, НДС и налогу с оборота. Проверяйте их перед подачей.")],s:[["PwC tax summaries","https://taxsummaries.pwc.com/republic-of-uzbekistan/corporate/other-taxes"],["B1 tax alert 2026","https://www.b1.ru/en/insights/tax-messenger/uzbekistan-tax-changes-2026/"],["EY tax updates 2026","https://www.ey.com/en_uz/technical/tax-alerts/2026/01/uzbekistan-tax-updates-2026"]]},
@@ -491,7 +492,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(b.id==="askFix")return copy(withCountry(fill(u("askFixP").replace("{scores}",scores()))));
  if(b.id==="backup"){const txt=JSON.stringify({app:"atlas",key:M.key,v:2,saved:new Date().toLocaleString(),data:S},null,1);
   if(inFrame)return copy(txt,u("noDl"));
-  try{const url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),x=document.createElement("a");x.href=url;x.download=`atlas-${M.key}-${(S.p.company||"backup").replace(/[^\w-]+/g,"-")}.json`;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(u("savedB"))}catch(err){copy(txt,u("noDl"))}return}
+  try{const url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),x=document.createElement("a");x.href=url;x.download=`business-maps-${M.key}-${(S.p.company||"backup").replace(/[^\w-]+/g,"-")}.json`;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(u("savedB"))}catch(err){copy(txt,u("noDl"))}return}
  if(b.id==="restore")return $("#restoreFile").click();
  if(b.id==="print"){if(inFrame)return toast(u("noPrint"));try{window.print()}catch(err){toast(u("noPrint"))}return}
 });

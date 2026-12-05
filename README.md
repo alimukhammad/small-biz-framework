@@ -1,20 +1,22 @@
-# Atlas operating maps
+# Business Maps
 
-Five interactive, bilingual (English / Russian) web workspaces that help small businesses, agencies and consultants map how a business runs.
+Five interactive, bilingual (English / Russian) web workspaces that help small businesses, agencies and consultants map how a business runs. Live at https://maps.grader.uz.
 
-| Page | What it covers | Sample company |
-| --- | --- | --- |
-| `executive.html` | All 8 business areas: Marketing, Sales, Product & Service, Operations, Finance, People & HR, IT & Data, Legal & Compliance | Northwind Studio |
-| `people-hr.html` | 8 HR systems, from workforce planning to HR compliance | Brightline Dental |
-| `operations.html` | 8 operating systems, from processes to org structure | Greenway Logistics |
-| `finance.html` | 8 finance systems, from receivables to capital structure | Sakura Kitchen |
-| `marketing.html` | 8 marketing systems, from positioning to analytics | Peak Fitness Studio |
+## Site structure
 
-`index.html` links to all five.
+| Path | What it is |
+| --- | --- |
+| `index.html` | Landing page with a 1-minute health check across 8 business areas |
+| `executive/`, `people-hr/`, `operations/`, `finance/`, `marketing/` | A product page for each map: what's inside, a health check for its 8 systems, the sample business, an example prompt |
+| `app/*.html` | The five maps themselves |
+| `assets/` | Shared styles and script for the landing and product pages |
+| `src/` | Sources the maps and product pages are built from |
+
+Health check scores carry into the matching map, so visitors pick up where they left off.
 
 ## What each map does
 
-- **Metro-style map** of the systems, showing how much of each is filled in and its health score
+- **Metro-style map** of its 8 systems, showing how much of each is filled in and its health score
 - **Health check**: score each system 1–5 and see which three to fix first
 - **Action plan**: actions per system with owner, due date and status, plus a list of everything open and overdue
 - **Per system**: key processes, owners, KPIs with typical ranges, current vs target, a fill-in template and ready AI prompts
@@ -24,18 +26,14 @@ Five interactive, bilingual (English / Russian) web workspaces that help small b
 
 Answers are stored in the visitor's browser (`localStorage`). Nothing is sent to a server.
 
-## Hosting
-
-The pages are static files with no build step needed to serve them. Upload them to any web host, or turn on GitHub Pages for this repository (Settings → Pages → deploy from branch `main`, folder `/`).
-
 ## Editing
 
-The pages are generated from shared sources:
+- `src/engine.html`: the map app's layout, styles, behaviour and interface text
+- `src/data/*.js`: the content of each map (systems, KPIs, templates, prompts, sample business)
+- `src/build.py`: builds `app/*.html` and the five product pages from the above
+- `index.html` and `assets/`: edited directly
 
-- `src/engine.html` — layout, styles, behaviour and interface text
-- `src/data/*.js` — the content of each map (systems, KPIs, templates, prompts, sample company)
-
-After editing, rebuild the five pages from the repository root:
+After editing anything in `src/`, rebuild from the repository root (needs Python 3 and Node.js):
 
 ```bash
 python3 src/build.py
