@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Executive Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operating manual a founder keeps open every week
+   IDEA a transit map of the business: a value line customers ride, a support line underneath
+   PICTURE the 8-station map, each station ringed by how much of it is filled in; click to open it
+   COLOUR oxford blue band, white panels, magenta for the value line and progress, sky for support
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT laptop: header, profile, full-width map, then the open area in two columns; phone: one column, map turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#070f26);--panel:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8edf8);--soft:light-dark(#53618a,#9fb0d6);--line:light-dark(#d9dfec,#22325e);--band:#0b1f4b;--mag:#e0115f;--sky:#7fb2ff;--field:light-dark(#f7f8fc,#0a1532)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit}
+.band{padding-block:clamp(22px,3vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-weight:600}
+.btn.solid{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.brand{font:700 15px "Red Hat Display",sans-serif;opacity:.8;margin-bottom:6px}
+.top h1{font-size:clamp(32px,4.6vw,52px)}
+.lede{max-width:62ch;color:#c9d5f2;margin:10px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lang{display:inline-flex;border:1px solid #ffffff55;border-radius:10px;overflow:hidden}
+.lang button{min-height:44px;min-width:52px;border:0;background:transparent;color:#fff;font-weight:700;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--band)}
+.score{display:flex;align-items:baseline;gap:8px;color:#fff}
+.score b{font:800 clamp(30px,4vw,44px) "Red Hat Display",sans-serif}
+.score span{color:#c9d5f2;font-size:14px;max-width:9em;line-height:1.2}
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-top:22px}
+.prof label{display:block;font-size:13px;color:#c9d5f2;margin-bottom:4px}
+.prof input{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-size:16px}
+.prof input::placeholder{color:#9fb0d6}
+.note{font-size:13px;color:#c9d5f2;margin:10px 0 0}
+.note button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0;font-size:13px}
+.fig{position:relative;height:340px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font-family:"Red Hat Display",sans-serif;paint-order:stroke;stroke:var(--band);stroke-width:5px}
+.stn{cursor:pointer}
+.stn:focus{outline:none}
+.stn:focus-visible circle.c{stroke:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:#c9d5f2;margin-top:8px}
+.legend i{display:inline-block;width:28px;height:6px;border-radius:3px;vertical-align:middle;margin-right:8px}
+@media(max-width:560px){.fig{height:600px}}
+</style>
+<header class="top band">
+ <div class="wrap">
+  <div class="bar">
+   <div>
+    <div class="brand" data-i="brand">Atlas · operating maps</div>
+    <h1 data-i="title">Executive map of your business</h1>
+    <p class="lede" data-i="lede">All eight areas of the company on one map. Open a station, fill in how it runs, set targets, then hand any part to an AI assistant with a ready-made prompt.</p>
+   </div>
+   <div class="acts">
+    <div class="score"><b id="total">0%</b><span data-i="mapped">of this map filled in</span></div>
+    <div class="lang" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">EN</button><button id="l-ru" aria-pressed="false">RU</button></div>
+   </div>
+  </div>
+  <div class="prof" id="prof"></div>
+  <p class="note" id="sampleNote"><span data-i="sample">Sample: Northwind Studio is an example company so you can see the map working.</span> <button id="clearAll" data-i="clear">Clear and start my own</button></p>
+  <div class="fig" id="fig"><svg id="map" role="img" aria-label="Map of the eight business areas"></svg></div>
+  <div class="legend"><span><i style="background:var(--mag)"></i><span data-i="valueLine">Value line: how a customer becomes revenue</span></span><span><i style="background:var(--sky)"></i><span data-i="supportLine">Support line: what keeps every station running</span></span></div>
+ </div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip small{font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.wide{display:flex;flex-wrap:wrap;gap:10px}
+.wide .btn{border-color:var(--line);background:var(--panel)}
+.wide .btn.solid{background:var(--mag);border-color:var(--mag);color:#fff}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin:26px 0 20px}
+.head h2{font-size:clamp(30px,3.6vw,44px)}
+.head p{margin:8px 0 0;color:var(--soft);max-width:60ch;font-size:17px}
+.meter{width:min(240px,40vw)}
+.meter div{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter div i{display:block;height:100%;background:var(--mag)}
+.meter span{display:block;font-size:14px;color:var(--soft);margin-top:6px;text-align:right}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.card h3{font-size:22px;margin-bottom:12px}
+.proc{margin:0;padding:0;list-style:none}
+.proc li{padding:10px 0;border-top:1px solid var(--line)}
+.proc li:first-child{border-top:0;padding-top:0}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.roles span{padding:6px 12px;border-radius:8px;background:var(--field);border:1px solid var(--line);font-size:14px}
+.sub{font:700 14px "Red Hat Display",sans-serif;color:var(--soft);margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.k{font-weight:700}
+td.t{color:var(--soft);white-space:nowrap}
+td input{min-width:4.5em}
+td input{width:100%;min-width:6em;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--field);color:var(--ink);font-size:16px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-weight:600;margin-bottom:4px}
+.fld textarea{width:100%;min-height:72px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field);color:var(--ink);font-size:16px;line-height:1.45}
+.pr{border-top:1px solid var(--line);padding:14px 0}
+.pr:first-of-type{border-top:0;padding-top:0}
+.pr p{margin:0 0 10px;white-space:pre-wrap}
+.pr .miss{color:var(--mag);font-weight:600}
+.pr .btn{min-height:40px;font-size:14px;border-color:var(--line)}
+.disc{font-size:14px;color:var(--soft);margin:14px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;transition:transform .25s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.suite{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.suite span{font-weight:700}
+.suite a{color:var(--ink);text-underline-offset:3px;padding:10px 0}
+.suite a[aria-current]{color:var(--mag);font-weight:700;text-decoration:none}
+.health{margin-top:26px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.hhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:14px}
+.hhead h2{font-size:clamp(26px,3vw,34px)}
+.hhead p{margin:6px 0 0;color:var(--soft);max-width:62ch}
+.havg{text-align:right}
+.havg b{display:block;font:800 clamp(30px,4vw,44px) "Red Hat Display",sans-serif;line-height:1}
+.havg span{font-size:14px;color:var(--soft)}
+.hrows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px}
+.hrow{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr) 8.5em;gap:12px;align-items:center;min-height:44px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font-size:15px}
+.hrow:hover{background:var(--panel)}
+.hrow:focus-visible{outline:3px solid var(--sky)}
+.hn{font-weight:600}
+.ht{height:12px;border-radius:6px;background:var(--line);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.ht i{display:block;height:100%}
+.hl{color:var(--soft);font-size:14px;white-space:nowrap}
+.hl b{color:var(--ink)}
+.hrow.low .hn::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mag);margin-left:8px;vertical-align:middle}
+.hfoot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin:12px 0 10px}
+.hfoot p{margin:0}
+.ctl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:end;margin-bottom:18px}
+.ctl .lbl,.own label{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sg{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px}
+.sg b{font:800 16px "Red Hat Display",sans-serif}
+.sg span{font-size:12.5px;color:var(--soft);line-height:1.15;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+.segl{display:none;margin-top:8px;font-weight:600}
+.sg[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sg[aria-pressed=true] span{color:var(--bg)}
+.sg:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.own input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--field);color:var(--ink);font-size:16px}
+@media(max-width:980px){.hrows{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mat{grid-column:1/-1}}
+@media(max-width:600px){.hrow{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.ht{grid-column:1/-1;grid-row:2}.hhead{grid-template-columns:minmax(0,1fr)}.havg{text-align:left;display:flex;align-items:baseline;gap:8px}.ctl{grid-template-columns:minmax(0,1fr)}.sg span{display:none}.segl{display:block}}
+@media print{.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}.acts .lang,.note,.wide,.chips,.hfoot .btn,.pr .btn,.suite,.toast,.foot{display:none!important}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.card{break-inside:avoid}}
+.plan{margin-top:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pstats{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;font-size:15px;color:var(--soft)}
+.pstats b{font:800 clamp(24px,3vw,32px) "Red Hat Display",sans-serif;color:var(--ink);margin-right:4px}
+.pstats .bad b{color:var(--mag)}
+.alist{list-style:none;margin:0;padding:0}
+.act{display:grid;grid-template-columns:7.5em minmax(0,1fr) minmax(6em,11em) 9.5em 44px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.plist .act{grid-template-columns:7.5em minmax(0,1fr) minmax(6em,11em) 8.5em}
+.act:first-child{border-top:0}
+.stb{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;padding:0 8px}
+.st1 .stb{background:color-mix(in srgb,var(--sky) 30%,var(--panel));border-color:var(--sky)}
+.st2 .stb{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st2 .ain,.st2 .atx{text-decoration:line-through;color:var(--soft)}
+.ain{resize:none;field-sizing:content;line-height:1.4;font-family:inherit}
+.ain,.act input.aown,.act input.adue{width:100%;min-height:40px;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:transparent;color:var(--ink);font-size:16px}
+.ain:hover,.ain:focus,.act input.aown:hover,.act input.aown:focus,.act input.adue:hover,.act input.adue:focus{border-color:var(--line);background:var(--field)}
+.atx{border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font-size:16px;padding:6px 0;min-height:40px}
+.atx:hover{text-decoration:underline}
+.asys{display:inline-block;font-size:12.5px;font-weight:700;color:var(--soft);margin-right:8px}
+span.aown{color:var(--soft);font-size:15px}
+span.adue{font-size:15px;white-space:nowrap;text-align:right}
+.late .adue,.late span.adue b{color:var(--mag)}
+.late input.adue{color:var(--mag);font-weight:700}
+.adel{width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--soft);font-size:22px;cursor:pointer}
+.adel:hover{background:var(--field);color:var(--mag)}
+.alist .empty{color:var(--soft);padding:10px 0}
+.actcard{margin-top:18px}
+.ahead p{margin:-4px 0 12px;color:var(--soft)}
+.aform{display:grid;grid-template-columns:minmax(0,1fr) minmax(6em,11em) 10em auto;gap:8px;margin-bottom:10px}
+.aform input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--field);color:var(--ink);font-size:16px}
+.uz{margin-top:18px;border-color:color-mix(in srgb,var(--sky) 60%,var(--line))}
+.uzb ul{margin:6px 0 4px;padding-left:20px}
+.uzb li{margin:4px 0}
+.src{font-size:14px;margin:4px 0 12px}
+.src a{color:var(--ink)}
+.uzhint{margin:14px 0 0;color:var(--soft);font-size:15px}
+@media(max-width:760px){.act{grid-template-columns:6.5em minmax(0,1fr) 40px;grid-template-areas:"s t x" "s o o" "s d d";row-gap:2px}.plist .act{grid-template-columns:6.5em minmax(0,1fr) auto;grid-template-areas:"s t t" "s o d"}.act .stb{grid-area:s;align-self:start}.act .ain,.act .atx{grid-area:t}.act .aown{grid-area:o}.act .adue{grid-area:d;text-align:left}.plist .act span.adue{text-align:right}.adel{grid-area:x}.aform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.aform #actText{grid-column:1/-1}.aform .btn{grid-column:1/-1}.pstats{justify-content:flex-start}}
+.foot{color:var(--soft);font-size:14px;border-top:1px solid var(--line);margin-top:28px;padding-top:16px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.meter{width:100%}.meter span{text-align:left}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:500;flex:none;max-width:45%}.stack td input{max-width:55%}}
+</style>
+<main class="band">
+ <div class="wrap">
+  <div class="tools">
+   <div class="chips" id="chips"></div>
+   <div class="wide"><button class="btn" id="backup" data-i="backup">Save backup</button><button class="btn" id="restore" data-i="restore">Load backup</button><button class="btn" id="print" data-i="print">Print / PDF</button><button class="btn" id="copyAll" data-i="copyAll">Copy whole map</button><button class="btn solid" id="askAll" data-i="askAll">Ask AI about the whole map</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>
+  </div>
+  <section class="health" aria-labelledby="h-t">
+   <div class="hhead"><div><h2 id="h-t" data-i="health">Health check</h2><p data-i="healthLede">Score how well each system runs today.</p></div><div class="havg"><b id="havg">–</b><span data-i="avgL">average score</span></div></div>
+   <div class="hrows" id="hrows"></div>
+   <div class="hfoot"><p><b data-i="fixFirst">Fix first:</b> <span id="hfix"></span></p><button class="btn solid" id="askFix" data-i="askFix">Ask AI for a 90-day plan</button></div>
+  </section>
+  <section class="plan" aria-labelledby="p-t">
+   <div class="hhead"><div><h2 id="p-t" data-i="plan">Action plan</h2><p data-i="planLede">Every open action on this map.</p></div><div class="pstats" id="pstats"></div></div>
+   <ul class="alist plist" id="plist"></ul>
+  </section>
+  <div id="area"></div>
+  <nav class="suite" aria-label="Atlas maps"><span data-i="suite">Atlas suite</span><a href="executive.html" aria-current="page">Executive</a><a href="people-hr.html">People & HR</a><a href="operations.html">Operations</a><a href="finance.html">Finance</a><a href="marketing.html">Marketing</a></nav><p class="foot" data-i="foot">Your answers are kept in this browser only.</p>
+ </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const UI={
+brand:["Atlas · operating maps","Atlas · операционные карты"],
+mapped:["of this map filled in","карты заполнено"],
+clear:["Clear and start my own","Очистить и начать свою"],
+copyAll:["Copy whole map","Скопировать всю карту"],
+askAll:["Ask AI about the whole map","Спросить ИИ обо всей карте"],
+foot:["Your answers are kept in this browser only. Use “Save backup” regularly, and “Copy whole map” to share them with your team.","Ответы хранятся только в этом браузере. Регулярно нажимайте «Сохранить копию», а «Скопировать всю карту» — чтобы поделиться с командой."],
+pCompany:["Company","Компания"],pIndustry:["Industry","Отрасль"],pSize:["Team size","Размер команды"],pGoal:["12-month goal","Цель на 12 месяцев"],pBy:["Prepared by","Подготовил(а)"],
+runs:["How it runs","Как это работает"],roles:["Who owns it","Кто отвечает"],kpis:["Numbers to watch","Ключевые показатели"],
+kpi:["KPI","Показатель"],how:["How to measure","Как считать"],typ:["Typical","Ориентир"],target:["Your target","Ваша цель"],
+tpl:["Map your current state","Опишите текущее состояние"],prompts:["AI prompts","Промпты для ИИ"],
+copy:["Copy prompt","Скопировать промпт"],copied:["Copied to clipboard","Скопировано в буфер обмена"],nocopy:["Copy failed: select the text and copy it manually","Не удалось скопировать: выделите текст вручную"],
+filled:["filled in","заполнено"],notset:["[not filled in yet]","[ещё не заполнено]"],
+value:["Value line","Линия ценности"],support:["Support line","Линия поддержки"],
+disc:["Prompts are a starting point. Check AI answers, and confirm legal and tax points with a qualified professional.","Промпты — это отправная точка. Проверяйте ответы ИИ, а юридические и налоговые вопросы уточняйте у специалиста."],
+cleared:["Map cleared","Карта очищена"],
+suite:["Atlas suite","Серия Atlas"],
+actions:["Actions","Действия"],actLede:["Turn gaps into next steps, each with an owner and a due date.","Превращайте пробелы в конкретные шаги с ответственным и сроком."],
+addAct:["Add action","Добавить"],actPh:["What needs to happen?","Что нужно сделать?"],st0:["To do","К выполнению"],st1:["Doing","В работе"],st2:["Done","Готово"],
+overdue:["Overdue","Просрочено"],due:["Due","Срок"],noActs:["No actions yet. Add the first step above.","Действий пока нет. Добавьте первый шаг выше."],
+plan:["Action plan","План действий"],planLede:["Every open action on this map, overdue and soonest first. Click one to open its system.","Все открытые действия на карте: сначала просроченные и ближайшие. Нажмите, чтобы открыть систему."],
+openN:["open","открыто"],overdueN:["overdue","просрочено"],doneN:["done","готово"],del:["Delete action","Удалить действие"],noOpen:["No open actions. Add them inside each system below.","Открытых действий нет. Добавляйте их внутри каждой системы ниже."],
+setStatus:["Change status","Изменить статус"],pCountry:["Country","Страна"],countryPh:["e.g. Uzbekistan","например, Узбекистан"],
+inCountry:["Answer for a business operating in {country}.","Учитывай, что бизнес работает в стране: {country}."],
+uzTitle:["Uzbekistan notes","Особенности Узбекистана"],uzHint:["Working in Uzbekistan? Type it in Country above to see local tax, labour and data rules here.","Работаете в Узбекистане? Укажите страну в профиле выше, и здесь появятся местные правила по налогам, труду и данным."],
+uzDisc:["Checked December 2026 from the sources linked. Rules change: confirm with a local accountant or lawyer before acting.","Проверено в декабре 2026 года по указанным источникам. Правила меняются: перед действиями уточните у местного бухгалтера или юриста."],
+
+lvl1:["Missing","Нет"],lvl2:["Ad hoc","Стихийно"],lvl3:["Defined","Описано"],lvl4:["Managed","Управляется"],lvl5:["Optimised","Оптимизировано"],
+unrated:["Not rated","Без оценки"],rateFirst:["Rate the systems below to see where to start","Оцените системы ниже, чтобы понять, с чего начать"],
+health:["Health check","Проверка состояния"],healthLede:["Score how well each system runs today, from 1 (missing) to 5 (optimised). Start with the lowest.","Оцените, насколько хорошо работает каждая система сейчас: от 1 (нет) до 5 (оптимизировано). Начинайте с самых низких оценок."],
+avgL:["average score","средняя оценка"],fixFirst:["Fix first:","Исправить в первую очередь:"],askFix:["Ask AI for a 90-day plan","Попросить ИИ о плане на 90 дней"],
+askFixP:["Act as an experienced business consultant. Here are self-rated health scores (1 = missing, 5 = optimised) for the systems of {company} ({industry}, {size}). Our 12-month goal: {goal}.\n\n{scores}\n\nBuild a 90-day plan that lifts the three lowest-scoring systems by one level each: actions by month, an owner role for each, and the number that will show it worked.","Выступи в роли опытного бизнес-консультанта. Ниже самооценка состояния систем компании {company} ({industry}, {size}) от 1 (нет) до 5 (оптимизировано). Наша цель на 12 месяцев: {goal}.\n\n{scores}\n\nСоставь план на 90 дней, который поднимет три системы с самыми низкими оценками на один уровень: действия по месяцам, ответственная роль для каждого и показатель, который подтвердит результат."],
+maturity:["How well does it run today?","Насколько хорошо это работает сейчас?"],owner:["Owner","Ответственный"],review:["Next review","Следующий пересмотр"],current:["Now","Сейчас"],
+backup:["Save backup","Сохранить копию"],restore:["Load backup","Загрузить копию"],print:["Print / PDF","Печать / PDF"],
+savedB:["Backup file saved","Файл копии сохранён"],restored:["Backup loaded","Копия загружена"],badfile:["That file is not a backup of this map","Это не файл копии этой карты"],
+noDl:["Downloads are blocked in this preview, so the backup was copied to your clipboard. Paste it into a .json file.","В этом просмотре скачивание недоступно, поэтому копия скопирована в буфер обмена. Вставьте её в файл .json."],
+noPrint:["Printing is blocked in this preview. Open the downloaded file to print or save as PDF.","В этом просмотре печать недоступна. Откройте скачанный файл, чтобы распечатать или сохранить в PDF."],
+
+};
+const L=(en,ru)=>[en,ru];
+const M={key:"exec",title:["Executive map of your business","Executive-карта вашего бизнеса"],lede:["All eight areas of the company on one map. Open a station, fill in how it runs, set targets, then hand any part to an AI assistant with a ready-made prompt.","Все восемь направлений компании на одной карте. Откройте станцию, опишите, как она работает, задайте цели и передайте любую часть ИИ-ассистенту с готовым промптом."],sample:["Sample: Northwind Studio is an example company so you can see the map working.","Пример: Northwind Studio — демонстрационная компания, чтобы показать карту в работе."],valueLine:["Value line: how a customer becomes revenue","Линия ценности: как клиент превращается в выручку"],supportLine:["Support line: what keeps every station running","Линия поддержки: то, что обеспечивает работу всех станций"],askPrompt:["Act as an experienced COO and business advisor. Below is the operating map of {company} ({industry}, {size}). Our 12-month goal: {goal}.\n\n1. Name the 3 biggest gaps that put the goal at risk.\n2. For each gap, give the first action, an owner role and a deadline.\n3. List the 5 numbers I should review every week.\nAsk me questions where the map is unclear.\n\n","Выступи в роли опытного операционного директора и бизнес-консультанта. Ниже операционная карта компании {company} ({industry}, {size}). Наша цель на 12 месяцев: {goal}.\n\n1. Назови 3 главных пробела, которые ставят цель под угрозу.\n2. Для каждого — первое действие, ответственную роль и срок.\n3. Перечисли 5 показателей, которые мне нужно проверять каждую неделю.\nЗадавай вопросы там, где карта неясна.\n\n"]};
+const A=[
+{id:"mkt",line:0,n:L("Marketing","Маркетинг"),p:L("Decide who you serve and bring a steady flow of qualified leads to Sales.","Определить, для кого вы работаете, и обеспечить стабильный поток квалифицированных лидов для продаж."),
+pr:[L("Market and customer research","Исследование рынка и клиентов"),L("Positioning and key messages","Позиционирование и ключевые сообщения"),L("Content and campaign calendar","Контент и календарь кампаний"),L("Channels: search, social, referrals, events","Каналы: поиск, соцсети, рекомендации, мероприятия"),L("Handing leads to Sales","Передача лидов в продажи")],
+r:[L("Owner: marketing lead or founder","Владелец: руководитель маркетинга или основатель"),L("Content producer","Автор контента"),L("Channel specialist","Специалист по каналам")],
+k:[[L("Qualified leads / month","Квалифицированные лиды в месяц"),L("Leads that meet your fit criteria","Лиды, подходящие под ваши критерии"),"—"],[L("Cost per lead","Стоимость лида"),L("Marketing spend ÷ leads","Расходы на маркетинг ÷ лиды"),"—"],[L("Lead-to-customer rate","Конверсия лид → клиент"),L("New customers ÷ leads","Новые клиенты ÷ лиды"),"≈2–10%"],[L("Revenue from referrals","Выручка от рекомендаций"),L("Referral revenue ÷ total revenue","Выручка от рекомендаций ÷ общая выручка"),"—"]],
+f:[L("Ideal customer: who, how big, what pain","Идеальный клиент: кто, какого размера, какая боль"),L("Your core promise in one sentence","Ваше главное обещание одной фразой"),L("Top 3 channels today","Топ-3 канала сейчас"),L("Monthly marketing budget","Ежемесячный бюджет на маркетинг"),L("What counts as a qualified lead","Что считается квалифицированным лидом")],
+q:[L("Act as a marketing strategist. {company} is a {industry} business ({size}). Our ideal customer: {f0}. Write 3 positioning statements, then say which fits best and why.","Выступи в роли маркетингового стратега. {company} — компания в сфере «{industry}» ({size}). Наш идеальный клиент: {f0}. Напиши 3 варианта позиционирования и объясни, какой подходит лучше и почему."),
+L("Build a 90-day content calendar for {company} aimed at {f0}, using these channels: {f2}. Give weekly themes, formats and one call to action per week.","Составь контент-план на 90 дней для {company}, нацеленный на {f0}, с использованием каналов: {f2}. Укажи темы по неделям, форматы и один призыв к действию на неделю."),
+L("Our marketing budget is {f3} per month, spread across {f2}. Suggest how to split it and the 3 numbers to check every week.","Наш маркетинговый бюджет — {f3} в месяц на каналы: {f2}. Предложи, как его распределить, и 3 показателя для еженедельной проверки."),
+L("Turn this definition of a qualified lead into 5 yes/no questions Sales can ask on a first call: {f4}.","Преврати это определение квалифицированного лида в 5 вопросов «да/нет» для первого звонка продаж: {f4}.")]},
+{id:"sal",line:0,n:L("Sales","Продажи"),p:L("Turn qualified leads into signed customers with a pipeline you can repeat and measure.","Превращать квалифицированных лидов в клиентов через повторяемую и измеримую воронку."),
+pr:[L("Pipeline stages and definitions","Этапы воронки и их определения"),L("Discovery and needs analysis","Выявление потребностей"),L("Proposals and pricing","Коммерческие предложения и цены"),L("Negotiation and closing","Переговоры и закрытие сделок"),L("CRM upkeep and forecasting","Ведение CRM и прогнозирование")],
+r:[L("Owner: head of sales or founder","Владелец: руководитель продаж или основатель"),L("Account executive","Менеджер по продажам"),L("CRM admin","Администратор CRM")],
+k:[[L("Win rate","Доля выигранных сделок"),L("Won ÷ (won + lost)","Выигранные ÷ (выигранные + проигранные)"),"≈20–30%"],[L("Average deal size","Средний чек сделки"),L("Revenue ÷ deals won","Выручка ÷ выигранные сделки"),"—"],[L("Sales cycle","Цикл сделки"),L("Days from first contact to signature","Дни от первого контакта до подписания"),"—"],[L("Pipeline coverage","Покрытие плана воронкой"),L("Open pipeline ÷ quarterly target","Открытая воронка ÷ квартальный план"),"≈3×"]],
+f:[L("Pipeline stages, in order","Этапы воронки по порядку"),L("Average deal size and cycle length","Средний чек и длительность сделки"),L("Top 3 objections you hear","Топ-3 возражения клиентов"),L("Pricing model: fixed, hourly, retainer, tiers","Модель цен: фикс, почасовая, абонемент, пакеты"),L("Who approves discounts","Кто согласует скидки")],
+q:[L("Act as a sales coach for {company}, a {industry} business. Our pipeline stages: {f0}. Define clear entry and exit criteria for each stage.","Выступи в роли коуча по продажам для {company} (сфера «{industry}»). Этапы нашей воронки: {f0}. Определи чёткие критерии входа и выхода для каждого этапа."),
+L("Write answers to these objections for {company}: {f2}. Keep each under 60 words and end with a question.","Напиши ответы на эти возражения для {company}: {f2}. Каждый ответ — до 60 слов и заканчивается вопросом."),
+L("Our pricing model is {f3} and our average deal is {f1}. Suggest 3 packages (good, better, best) and what goes into each.","Наша модель цен: {f3}, средняя сделка: {f1}. Предложи 3 пакета (базовый, оптимальный, премиум) и их состав."),
+L("Create a weekly sales review agenda for a {size} team: the 5 numbers to look at and the questions to ask about each.","Составь повестку еженедельного разбора продаж для команды ({size}): 5 показателей и вопросы по каждому.")]},
+{id:"prd",line:0,n:L("Product & Service","Продукт и услуги"),p:L("Define what you deliver, to what standard, and how it gets better over time.","Определить, что вы поставляете, по какому стандарту и как это улучшается со временем."),
+pr:[L("Offer catalog and scope","Каталог предложений и объём работ"),L("Quality standards","Стандарты качества"),L("Customer onboarding","Онбординг клиентов"),L("Feedback and roadmap","Обратная связь и дорожная карта"),L("Retiring weak offers","Вывод слабых предложений")],
+r:[L("Owner: product or service lead","Владелец: руководитель продукта или услуг"),L("Delivery lead","Руководитель исполнения"),L("Customer success","Специалист по успеху клиентов")],
+k:[[L("Customer satisfaction (CSAT)","Удовлетворённость клиентов (CSAT)"),L("Share of satisfied survey answers","Доля довольных ответов в опросах"),"≈80%+"],[L("Net Promoter Score","Индекс NPS"),L("% promoters − % detractors","% промоутеров − % критиков"),"—"],[L("Revenue per offer","Выручка по предложению"),L("Revenue split by product or service","Выручка в разрезе продуктов и услуг"),"—"],[L("Repeat purchase rate","Доля повторных покупок"),L("Customers who buy again ÷ all customers","Повторные клиенты ÷ все клиенты"),"—"]],
+f:[L("Your offers, with prices","Ваши предложения с ценами"),L("What “done well” looks like","Как выглядит «хорошо сделано»"),L("Onboarding steps for a new customer","Шаги онбординга нового клиента"),L("Top 3 customer complaints","Топ-3 жалобы клиентов"),L("Next improvement to ship","Следующее улучшение")],
+q:[L("Review this offer list for {company}: {f0}. Which offers overlap, which look underpriced, and which one offer is missing?","Проанализируй список предложений {company}: {f0}. Какие пересекаются, какие недооценены и какого предложения не хватает?"),
+L("Turn this quality description into a checklist a new team member can follow: {f1}.","Преврати это описание качества в чек-лист для нового сотрудника: {f1}."),
+L("Design a first-14-days onboarding sequence for customers of {company}, based on: {f2}. Include the message to send at each step.","Разработай план онбординга клиентов {company} на первые 14 дней на основе: {f2}. Добавь сообщение для каждого шага."),
+L("These are our top complaints: {f3}. Group them by root cause and propose one fix per cause, ranked by effort and impact.","Вот наши главные жалобы: {f3}. Сгруппируй их по причинам и предложи по одному решению, ранжируя по усилиям и эффекту.")]},
+{id:"ops",line:0,n:L("Operations","Операции"),p:L("Deliver consistently at the right cost: processes, suppliers, capacity and quality.","Стабильно выполнять работу с правильной себестоимостью: процессы, поставщики, мощности и качество."),
+pr:[L("Process documentation (SOPs)","Документирование процессов (регламенты)"),L("Capacity and scheduling","Загрузка и планирование"),L("Suppliers and vendors","Работа с поставщиками"),L("Quality control","Контроль качества"),L("Risk and continuity","Риски и непрерывность бизнеса")],
+r:[L("Owner: operations manager or COO","Владелец: операционный менеджер или COO"),L("Team leads","Руководители команд"),L("Procurement and admin","Закупки и администрирование")],
+k:[[L("On-time delivery","Выполнение в срок"),L("Jobs on time ÷ all jobs","Работы в срок ÷ все работы"),"≈90%+"],[L("Utilization","Загрузка"),L("Billable hours ÷ available hours","Оплачиваемые часы ÷ доступные часы"),"≈65–80%"],[L("Rework rate","Доля переделок"),L("Jobs redone ÷ all jobs","Переделанные работы ÷ все работы"),"—"],[L("Cost to deliver","Себестоимость исполнения"),L("Delivery cost ÷ revenue","Затраты на исполнение ÷ выручка"),"—"]],
+f:[L("Your 5 most repeated processes","5 самых частых процессов"),L("Where work gets stuck","Где застревает работа"),L("Key suppliers and backups","Ключевые поставщики и запасные варианты"),L("Weekly capacity (hours or units)","Недельная мощность (часы или единицы)"),L("Biggest operational risk","Главный операционный риск")],
+q:[L("Write an SOP for this process at {company}: {f0}. Include steps, an owner per step, tools, and what “done” means.","Напиши регламент для этого процесса в {company}: {f0}. Укажи шаги, ответственного за каждый шаг, инструменты и критерий готовности."),
+L("Work gets stuck here: {f1}. Map the likely causes and propose 3 fixes we can test this month.","Работа застревает здесь: {f1}. Опиши вероятные причины и предложи 3 решения, которые можно проверить в этом месяце."),
+L("We have {f3} of weekly capacity in a {size} team. Build a simple capacity plan and tell me when we must hire.","У нас {f3} недельной мощности при команде {size}. Составь простой план загрузки и скажи, когда нужно нанимать."),
+L("Our biggest operational risk is {f4}. Write a one-page continuity plan: triggers, first 24 hours, owners.","Наш главный операционный риск: {f4}. Напиши одностраничный план непрерывности: триггеры, первые 24 часа, ответственные.")]},
+{id:"fin",line:0,n:L("Finance","Финансы"),p:L("Know your numbers, keep cash healthy and fund the right priorities.","Знать свои цифры, поддерживать здоровый денежный поток и финансировать правильные приоритеты."),
+pr:[L("Bookkeeping and month-end close","Бухучёт и закрытие месяца"),L("Budget and forecast","Бюджет и прогноз"),L("Invoicing and collections","Счета и сбор оплат"),L("Cash management","Управление денежными средствами"),L("Pricing and margin review","Анализ цен и маржи")],
+r:[L("Owner: founder or finance lead","Владелец: основатель или финансовый руководитель"),L("Bookkeeper or accountant","Бухгалтер"),L("Tax advisor","Налоговый консультант")],
+k:[[L("Gross margin","Валовая маржа"),L("(Revenue − direct costs) ÷ revenue","(Выручка − прямые затраты) ÷ выручка"),"≈40–60%"],[L("Cash runway","Запас денежных средств"),L("Cash ÷ monthly net burn","Деньги ÷ чистый расход в месяц"),L("6+ mo","6+ мес")],[L("Days sales outstanding","Оборачиваемость дебиторки (DSO)"),L("Receivables ÷ revenue × days","Дебиторка ÷ выручка × дни"),"≈30–45"],[L("Net profit margin","Чистая маржа"),L("Net profit ÷ revenue","Чистая прибыль ÷ выручка"),"≈10–20%"]],
+f:[L("Monthly revenue and costs (roughly)","Ежемесячная выручка и затраты (примерно)"),L("Cash on hand","Деньги на счетах"),L("Payment terms you give and get","Условия оплаты: ваши и для вас"),L("When the books close each month","Когда закрывается месяц"),L("Top 3 spending priorities","Топ-3 приоритета расходов")],
+q:[L("Act as a part-time CFO for {company}. Monthly revenue and costs: {f0}. Cash on hand: {f1}. Calculate our runway and list 5 ways to extend it.","Выступи в роли финансового директора {company}. Ежемесячные выручка и затраты: {f0}. Деньги на счетах: {f1}. Рассчитай запас денег и предложи 5 способов его увеличить."),
+L("Our payment terms are {f2}. Draft a polite 3-step reminder sequence for late invoices.","Наши условия оплаты: {f2}. Составь вежливую последовательность из 3 напоминаний о просроченных счетах."),
+L("Build a 12-month budget outline for a {size} {industry} business with these priorities: {f4}.","Составь структуру бюджета на 12 месяцев для компании ({size}, сфера «{industry}») с приоритетами: {f4}."),
+L("Create a month-end close checklist that is finished by {f3}, with an owner and a day for each task.","Составь чек-лист закрытия месяца, который завершается к {f3}, с ответственным и днём для каждой задачи.")]},
+{id:"hr",line:1,n:L("People & HR","Персонал и HR"),p:L("Hire, grow and keep the people the plan needs.","Нанимать, развивать и удерживать людей, которые нужны для плана."),
+pr:[L("Workforce planning","Планирование персонала"),L("Hiring and onboarding","Подбор и адаптация"),L("Performance and feedback","Оценка и обратная связь"),L("Learning and development","Обучение и развитие"),L("Pay and benefits","Оплата труда и льготы")],
+r:[L("Owner: founder or people lead","Владелец: основатель или HR-руководитель"),L("Line managers","Руководители"),L("Payroll and HR admin","Кадровый учёт и зарплата")],
+k:[[L("Time to hire","Срок закрытия вакансии"),L("Days from opening to accepted offer","Дни от открытия до принятого оффера"),"≈30–45"],[L("Annual turnover","Годовая текучесть"),L("Leavers ÷ average headcount","Ушедшие ÷ средняя численность"),"—"],[L("Employee NPS","eNPS сотрудников"),L("% promoters − % detractors among staff","% промоутеров − % критиков среди сотрудников"),"—"],[L("Revenue per employee","Выручка на сотрудника"),L("Revenue ÷ headcount","Выручка ÷ численность"),"—"]],
+f:[L("Roles you need in the next 12 months","Роли, нужные в ближайшие 12 месяцев"),L("How you hire today","Как вы нанимаете сейчас"),L("How and how often feedback happens","Как и как часто даётся обратная связь"),L("Pay ranges and benefits","Вилки зарплат и льготы"),L("Why good people leave","Почему уходят хорошие сотрудники")],
+q:[L("Act as an HR advisor for {company} ({size}). Planned roles: {f0}. Order them by impact and write a one-paragraph scorecard for the first.","Выступи в роли HR-консультанта для {company} ({size}). Планируемые роли: {f0}. Расставь их по влиянию на бизнес и напиши профиль первой роли в одном абзаце."),
+L("Design a 30-60-90 day onboarding plan for a new hire at a {industry} business. Our current hiring process: {f1}.","Разработай план адаптации 30-60-90 дней для нового сотрудника в сфере «{industry}». Наш текущий процесс найма: {f1}."),
+L("Our feedback process today: {f2}. Propose a lightweight quarterly review with 5 questions.","Наш процесс обратной связи сейчас: {f2}. Предложи простую ежеквартальную оценку из 5 вопросов."),
+L("People leave because: {f4}. Suggest 5 low-cost retention actions and how to measure each.","Люди уходят, потому что: {f4}. Предложи 5 недорогих мер удержания и способ измерить каждую.")]},
+{id:"it",line:1,n:L("IT & Data","IT и данные"),p:L("Run the tools, data and security the business depends on.","Обеспечивать работу инструментов, данных и безопасности, от которых зависит бизнес."),
+pr:[L("Tool stack and licences","Набор инструментов и лицензии"),L("Access and security","Доступы и безопасность"),L("Data and reporting","Данные и отчётность"),L("Automation","Автоматизация"),L("Backup and recovery","Резервное копирование и восстановление")],
+r:[L("Owner: operations lead or IT partner","Владелец: операционный руководитель или IT-партнёр"),L("Tool admins","Администраторы сервисов"),L("Reporting owner","Ответственный за отчётность")],
+k:[[L("Software cost per employee","Затраты на ПО на сотрудника"),L("Tool spend ÷ headcount","Расходы на сервисы ÷ численность"),"—"],[L("Accounts with 2-step login","Аккаунты с 2FA"),L("Accounts with 2FA ÷ all accounts","Аккаунты с 2FA ÷ все аккаунты"),"100%"],[L("Hours saved by automation","Часы, сэкономленные автоматизацией"),L("Estimated hours per month","Оценка часов в месяц"),"—"],[L("Incidents and downtime","Инциденты и простои"),L("Count and hours per month","Количество и часы в месяц"),"—"]],
+f:[L("Tools you pay for, and their cost","Платные сервисы и их стоимость"),L("Who has admin access","У кого есть админ-доступ"),L("Where key data lives","Где хранятся ключевые данные"),L("Manual tasks to automate","Ручные задачи для автоматизации"),L("Backup routine","Порядок резервного копирования")],
+q:[L("Review this tool stack for {company}: {f0}. Flag overlaps and suggest what to cut or combine.","Проанализируй набор сервисов {company}: {f0}. Найди дублирование и предложи, что убрать или объединить."),
+L("Write a basic security policy for a {size} team: passwords, 2-step login, devices, and removing access when someone leaves. Current admins: {f1}.","Напиши базовую политику безопасности для команды ({size}): пароли, двухфакторный вход, устройства и отключение доступов при увольнении. Текущие администраторы: {f1}."),
+L("These tasks are done by hand: {f3}. Propose no-code automations and estimate hours saved per month.","Эти задачи выполняются вручную: {f3}. Предложи автоматизацию без программирования и оцени экономию часов в месяц."),
+L("Design a weekly owner dashboard for {company}: 8 numbers, where each comes from ({f2}), and how to update it.","Разработай еженедельный дашборд собственника {company}: 8 показателей, откуда берётся каждый ({f2}) и как его обновлять.")]},
+{id:"leg",line:1,n:L("Legal & Compliance","Право и комплаенс"),p:L("Protect the business: contracts, data, licences and regulations.","Защищать бизнес: договоры, данные, лицензии и требования регуляторов."),
+pr:[L("Contract templates and approvals","Шаблоны договоров и согласование"),L("Data privacy","Защита персональных данных"),L("Licences, permits and filings","Лицензии, разрешения и отчётность"),L("Intellectual property","Интеллектуальная собственность"),L("Disputes and claims","Споры и претензии")],
+r:[L("Owner: founder or operations lead","Владелец: основатель или операционный руководитель"),L("External lawyer","Внешний юрист"),L("Accountant for filings","Бухгалтер (отчётность)")],
+k:[[L("Contracts on approved templates","Договоры по утверждённым шаблонам"),L("Templated contracts ÷ all contracts","Договоры по шаблону ÷ все договоры"),"—"],[L("Filings on time","Отчётность в срок"),L("Deadlines met ÷ all deadlines","Соблюдённые сроки ÷ все сроки"),"100%"],[L("Open legal issues","Открытые юридические вопросы"),L("Count at month end","Количество на конец месяца"),"—"],[L("Days to sign a contract","Дней до подписания договора"),L("Average from draft to signature","Среднее от проекта до подписи"),"—"]],
+f:[L("Contracts you sign most often","Договоры, которые вы подписываете чаще всего"),L("Countries you operate in","Страны, где вы работаете"),L("Personal data you collect","Какие персональные данные вы собираете"),L("Recurring filings and deadlines","Регулярная отчётность и сроки"),L("Your IP: brand, content, code","Ваша ИС: бренд, контент, код")],
+q:[L("List the clauses a {industry} business should check in these contracts: {f0}. Explain each in plain language.","Перечисли пункты, которые компании в сфере «{industry}» стоит проверить в этих договорах: {f0}. Объясни каждый простым языком."),
+L("We operate in {f1} and collect {f2}. List the privacy rules that likely apply and the documents we need. Mark what to confirm with a lawyer.","Мы работаем в {f1} и собираем {f2}. Перечисли правила защиты данных, которые, вероятно, применяются, и нужные документы. Отметь, что уточнить у юриста."),
+L("Build a compliance calendar from these filings: {f3}.","Составь календарь обязательной отчётности на основе: {f3}."),
+L("How can {company} protect this intellectual property: {f4}? Give practical steps and rough costs.","Как {company} может защитить эту интеллектуальную собственность: {f4}? Дай практические шаги и примерную стоимость.")]}
+];
+const SAMPLE={p:{company:L("Northwind Studio","Northwind Studio"),industry:L("brand and web design agency","брендинг и веб-дизайн"),size:L("14 people","14 человек"),goal:L("Grow to $1.2M revenue at a 20% net margin","Выйти на выручку $1,2 млн с чистой маржой 20%"),by:L("Operations lead","Операционный руководитель")},
+a:{mkt:{f:[L("Funded startups and SMBs, 10–200 staff, rebranding before a raise or launch","Стартапы и МСБ с инвестициями, 10–200 человек, ребрендинг перед раундом или запуском"),"",L("Referrals, LinkedIn, Dribbble","Рекомендации, LinkedIn, Dribbble"),L("$3,500","$3 500"),""],t:["12","","15%",""]},sal:{f:[L("Lead, discovery call, proposal, negotiation, signed","Лид, встреча, КП, переговоры, подписание"),L("$28k, about 6 weeks","$28 тыс., около 6 недель"),"","",""],t:["30%","$30k","",""]},fin:{f:["",L("$140k","$140 тыс."),"","",""],t:["50%","","",""]}}};
+SAMPLE.s=[3, 2, 3, 2, 3, 2, 2, 1];SAMPLE.c={mkt:["9","$90","11%","34%"],sal:["24%","$28k",L("6 weeks","6 недель"),"2.1×"],fin:["46%","","",""]};
+SAMPLE.acts=[["mkt",L("Interview 5 recent clients about why they chose us","Провести интервью с 5 недавними клиентами о том, почему они выбрали нас"),L("Marketing lead","Руководитель маркетинга"),5,1],["sal",L("Write entry and exit criteria for each pipeline stage","Прописать критерии входа и выхода для каждого этапа воронки"),L("Head of sales","Руководитель продаж"),-2,0],["leg",L("Move all client contracts to one approved template","Перевести все договоры с клиентами на единый шаблон"),L("Operations lead","Операционный руководитель"),14,0],["fin",L("Set up a 13-week cash forecast","Настроить прогноз денежного потока на 13 недель"),L("Founder","Основатель"),-10,2]];
+
+const UZ={
+tax:{h:L("Taxes","Налоги"),b:[L("General regime: corporate income tax 15% and VAT 12%. Companies with turnover above UZS 1 billion are VAT payers.","Общий режим: налог на прибыль 15% и НДС 12%. Плательщики НДС — компании с оборотом свыше 1 млрд сумов."),L("Simplified regime: a 4% turnover tax replaces corporate income tax and VAT.","Упрощённый режим: налог с оборота 4% заменяет налог на прибыль и НДС."),L("From 1 January 2026, individual entrepreneurs and self-employed people with turnover up to UZS 1 billion pay a 1% turnover tax.","С 1 января 2026 года ИП и самозанятые с оборотом до 1 млрд сумов платят налог с оборота 1%."),L("From 2026 the tax authority pre-fills returns for personal income tax, social tax, VAT and turnover tax. Check them before they are filed.","С 2026 года налоговая сама готовит отчёты по НДФЛ, социальному налогу, НДС и налогу с оборота. Проверяйте их перед подачей.")],s:[["PwC tax summaries","https://taxsummaries.pwc.com/republic-of-uzbekistan/corporate/other-taxes"],["B1 tax alert 2026","https://www.b1.ru/en/insights/tax-messenger/uzbekistan-tax-changes-2026/"],["EY tax updates 2026","https://www.ey.com/en_uz/technical/tax-alerts/2026/01/uzbekistan-tax-updates-2026"]]},
+payroll:{h:L("Payroll","Зарплата"),b:[L("Employers withhold 12% personal income tax from salaries each month.","Работодатель ежемесячно удерживает из зарплаты 12% НДФЛ."),L("Employers also pay 12% social tax on gross payroll.","Также работодатель платит 12% социального налога с фонда оплаты труда.")],s:[["PwC: personal income tax","https://taxsummaries.pwc.com/republic-of-uzbekistan/individual/taxes-on-personal-income"],["Kun.uz: 2026 rates","https://kun.uz/en/news/2025/12/22/deputy-pm-kuchkarov-details-which-taxes-will-rise-and-which-will-stay-unchanged-in-2026"]]},
+labour:{h:L("Labour law","Трудовое право"),b:[L("A new Labour Code has applied since 30 April 2023.","С 30 апреля 2023 года действует новый Трудовой кодекс."),L("Minimum paid annual leave is 21 calendar days, with longer leave for some groups such as under-18s.","Минимальный ежегодный оплачиваемый отпуск — 21 календарный день, для некоторых категорий (например, до 18 лет) — больше."),L("Give every employee a written employment contract. A service agreement with a contractor is not employment and carries no labour rights.","Заключайте письменный трудовой договор с каждым сотрудником. Договор услуг с исполнителем не является трудовым и не даёт трудовых гарантий.")],s:[["Kun.uz: annual leave","https://www.kun.uz/en/news/2026/07/08/which-vacation-dates-to-choose-in-2026-to-avoid-losing-money-207fd9"],["ILO NATLEX: Labour Code","https://natlex.ilo.org/dyn/natlex2/r/natlex/fe/details?p3_isn=113702"]]},
+data:{h:L("Personal data","Персональные данные"),b:[L("Personal data is governed by the Law “On Personal Data” (No. ZRU-547, 2019), which includes registering personal data databases in the state register.","Персональные данные регулирует Закон «О персональных данных» (№ ЗРУ-547, 2019), включая регистрацию баз персональных данных в государственном реестре."),L("Amendments signed on 26 March 2026 narrowed mandatory storage inside Uzbekistan to specific categories, such as biometric, genetic and telecom data.","Поправки, подписанные 26 марта 2026 года, сузили обязательное хранение в Узбекистане до отдельных категорий, например биометрических, генетических и телекоммуникационных данных."),L("Transfers to 49 approved countries are simpler. A data breach during a cross-border transfer must be reported within 24 hours.","Передача данных в 49 одобренных стран упрощена. Об утечке при трансграничной передаче нужно сообщить в течение 24 часов.")],s:[["DLA Piper: data protection","https://www.dlapiperdataprotection.com/index.html?t=law&c=UZ"],["Daryo: 2026 amendments","https://daryo.uz/en/2026/02/06/uzbekistan-approves-personal-data-law-changes-to-ease-access-for-international-payment-systems/"],["Kun.uz: 49 countries","https://kun.uz/en/news/2026/08/04/uzbekistan-approves-49-countries-for-simplified-personal-data-transfers"]]}
+};
+const UZMAP={exec:{fin:["tax"],hr:["labour","payroll"],leg:["data"],it:["data"]},hr:{comp:["payroll"],hrops:["labour","data"]},ops:{risk:["data"]},fin:{tax:["tax","payroll"],plan:["tax"]},mkt:{analytics:["data"],growth:["data"]}};
+for(const k of ["title","lede","sample","valueLine","supportLine","askPrompt"])UI[k]=M[k];
+const PF=[["company","pCompany"],["industry","pIndustry"],["size","pSize"],["country","pCountry"],["goal","pGoal"],["by","pBy"]];
+let S={lang:"en",cur:A[0].id,p:{},a:{},acts:[],sample:true};
+const KEY="atlas-"+M.key+"-v3";
+try{let s=JSON.parse(localStorage.getItem(KEY)||"null");if(!s){const o=JSON.parse(localStorage.getItem("atlas-"+M.key+"-v2")||"null");if(o&&o.touched)s=o}if(s&&s.a)S=Object.assign(S,s)}catch(e){}
+const li=()=>S.lang==="ru"?1:0;
+const t=x=>Array.isArray(x)?x[li()]:x;
+const u=k=>UI[k][li()];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0"),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const isUz=()=>/uzbek|узбек|o['ʻ’`]?zbek/i.test(S.p.country||"");
+const withCountry=s=>(S.p.country||"").trim()?s+"\n\n"+u("inCountry").replace("{country}",S.p.country.trim()):s;
+const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-").map(Number);if(!y)return s;return new Date(y,m-1,d).toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB",{day:"numeric",month:"short"})};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ar=id=>A.find(x=>x.id===id);
+const rec=id=>{const a=ar(id);const r=S.a[id]=S.a[id]||{};for(const[k,n]of[["f",a.f.length],["t",a.k.length],["c",a.k.length]]){if(!Array.isArray(r[k]))r[k]=[];while(r[k].length<n)r[k].push("")}r.s=+r.s||0;r.o=r.o||"";r.d=r.d||"";return r};
+function loadSample(){S.p={};for(const k in SAMPLE.p)S.p[k]=t(SAMPLE.p[k]);S.a={};A.forEach((a,i)=>{const s=SAMPLE.a[a.id]||{},c=(SAMPLE.c||{})[a.id]||[];S.a[a.id]={f:(s.f||[]).map(t),t:(s.t||[]).map(t),c:c.map(t),s:(SAMPLE.s||[])[i]||0}});S.acts=(SAMPLE.acts||[]).map(x=>({id:uid(),sys:x[0],text:t(x[1]),owner:t(x[2]),due:addDays(x[3]),st:x[4]}));S.sample=true;}
+if(!Array.isArray(S.acts))S.acts=[];
+if(!Object.keys(S.p).length&&S.sample)loadSample();
+const filledN=v=>String(v||"").trim()?1:0;
+const pct=id=>{const r=rec(id),a=ar(id);const n=r.f.reduce((s,v)=>s+filledN(v),0)+r.t.reduce((s,v)=>s+filledN(v),0)+r.c.reduce((s,v)=>s+filledN(v),0)+(r.s?1:0);return Math.round(n/(a.f.length+2*a.k.length+1)*100)};
+const fill=(tpl,id)=>{const r=id?rec(id):null;return tpl.replace(/\{(\w+)\}/g,(m,k)=>{let v=k[0]==="f"&&r?r.f[+k.slice(1)]:S.p[k];return v&&String(v).trim()?String(v).trim():u("notset")})};
+const $=s=>document.querySelector(s);
+const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2200)};
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg||u("copied"))}catch(e){toast(u("nocopy"))}}
+let inFrame=true;try{inFrame=window.self!==window.top}catch(e){}
+
+function texts(){document.documentElement.lang=S.lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=u(e.dataset.i));$("#l-en").setAttribute("aria-pressed",S.lang==="en");$("#l-ru").setAttribute("aria-pressed",S.lang==="ru");$("#sampleNote").hidden=!S.sample;}
+function prof(){$("#prof").innerHTML=PF.map(([k,l])=>`<div><label for="p-${k}">${esc(u(l))}</label><input id="p-${k}" data-p="${k}" value="${esc(S.p[k]||"")}"${k==="country"?` placeholder="${esc(u("countryPh"))}"`:""}></div>`).join("");}
+function total(){const v=Math.round(A.reduce((s,a)=>s+pct(a.id),0)/A.length);$("#total").textContent=v+"%";}
+
+const svg=$("#map");
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const narrow=W<520,V=A.filter(a=>!a.line),Sp=A.filter(a=>a.line),pos={};
+ if(!narrow){const x0=W*.08,x1=W*.92,step=(x1-x0)/(V.length-1);V.forEach((a,i)=>pos[a.id]=[x0+step*i,H*.4]);Sp.forEach((a,i)=>pos[a.id]=[x0+step*(i+1),H*.66]);}
+ else{V.forEach((a,i)=>pos[a.id]=[W*.12,40+(H-80)*i/(V.length-1)]);Sp.forEach((a,i)=>pos[a.id]=[W*.5,40+(H-80)*(i+1.5)/(V.length-1)]);}
+ const R=narrow?13:15,line=(arr,col,w)=>`<polyline points="${arr.map(a=>pos[a.id].join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ let g="";
+ if(!narrow)Sp.forEach(a=>{const[x,y]=pos[a.id];g+=`<line x1="${x}" y1="${y-R}" x2="${x}" y2="${H*.4+R+4}" stroke="#7fb2ff" stroke-width="2" stroke-dasharray="4 6" opacity=".55"/>`});
+ g+=line(V,"#e0115f",10)+line(Sp,"#7fb2ff",8);
+ if(!narrow){const[lx,ly]=pos[V[V.length-1].id];g+=`<path d="M${lx+R+8} ${ly} l14 0 m-6 -6 l6 6 l-6 6" stroke="#e0115f" stroke-width="3" fill="none"/>`}
+ const step=narrow?0:(W*.84)/(V.length-1),fs=narrow?14:16,cw=fs*.6;
+ const wrap=(s,max)=>{const out=[];let cur="";for(const w of s.split(" ")){const nx=cur?cur+" "+w:w;if(cur&&nx.length*cw>max){out.push(cur);cur=w}else cur=nx}out.push(cur);if(out.length===2&&out[1].length<4){return[s]}return out};
+ A.forEach(a=>{const[x,y]=pos[a.id],p=pct(a.id),C=2*Math.PI*(R+7),sel=S.cur===a.id,col=a.line?"#7fb2ff":"#e0115f";
+  const tx=narrow?x+R+16:x,anc=narrow?"start":"middle",max=narrow?W-tx-6:step-12,lines=wrap(t(a.n),max),above=!a.line&&!narrow,n=lines.length;
+  const ty=narrow?y+5-(n-1)*9:above?y-R-36-(n-1)*18:y+R+30;
+  const lab=lines.map((l,i)=>`<tspan x="${tx}" y="${ty+i*18}">${esc(l)}</tspan>`).join("");
+  g+=`<g class="stn" tabindex="0" role="button" data-id="${a.id}" aria-label="${esc(t(a.n))} ${p}%${rec(a.id).s?", "+esc(u("lvl"+rec(a.id).s)):""}">`+
+  `<circle cx="${x}" cy="${y}" r="${R+7}" fill="none" stroke="#ffffff22" stroke-width="4"/>`+
+  `<circle cx="${x}" cy="${y}" r="${R+7}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 ${x} ${y})"/>`+
+  `<circle class="c" cx="${x}" cy="${y}" r="${R}" fill="${sel?col:"#fff"}" stroke="${col}" stroke-width="5"/>`+
+  (rec(a.id).s?`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="${sel?"#fff":"#0b1f4b"}" style="stroke:none">${rec(a.id).s}</text>`:"")+
+  `<text text-anchor="${anc}" fill="#fff" font-size="${fs}" font-weight="${sel?800:600}">${lab}</text>`+
+  `<text x="${tx}" y="${ty+n*18}" text-anchor="${anc}" fill="#c9d5f2" font-size="13" font-weight="500">${p}% ${esc(u("filled"))}</text></g>`});
+ svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+svg.addEventListener("click",e=>{const g=e.target.closest(".stn");if(g)open(g.dataset.id,true)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".stn");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(g.dataset.id,true)}});
+
+function chips(){$("#chips").innerHTML=A.map(a=>`<button class="chip" data-id="${a.id}" aria-pressed="${S.cur===a.id}"><span class="dot" style="background:${a.line?"var(--sky)":"var(--mag)"}"></span>${esc(t(a.n))}<small>${pct(a.id)}%</small></button>`).join("");}
+function lowest(){return A.filter(a=>rec(a.id).s).sort((x,y)=>rec(x.id).s-rec(y.id).s).slice(0,3)}
+function health(){
+ const rated=A.filter(a=>rec(a.id).s),avg=rated.length?(rated.reduce((s,a)=>s+rec(a.id).s,0)/rated.length):0,low=lowest().map(a=>a.id);
+ $("#hrows").innerHTML=A.map(a=>{const s=rec(a.id).s;return `<button class="hrow${low.includes(a.id)?" low":""}" data-h="${a.id}"><span class="hn">${esc(t(a.n))}</span><span class="ht"><i style="width:${s*20}%;background:${a.line?"var(--sky)":"var(--mag)"}"></i></span><span class="hl">${s?`<b>${s}</b> ${esc(u("lvl"+s))}`:esc(u("unrated"))}</span></button>`}).join("");
+ $("#havg").textContent=avg?avg.toFixed(1):"–";
+ $("#hfix").textContent=low.length?low.map(id=>t(ar(id).n)).join(" · "):u("rateFirst");
+}
+function sortActs(arr){const td=today();return arr.slice().sort((x,y)=>{const ox=x.due&&x.due<td?0:1,oy=y.due&&y.due<td?0:1;if(ox!==oy)return ox-oy;return (x.due||"9999")<(y.due||"9999")?-1:(x.due||"9999")>(y.due||"9999")?1:0})}
+function actRow(x,showSys){const td=today(),late=x.st!==2&&x.due&&x.due<td,a=ar(x.sys);return `<li class="act st${x.st}${late?" late":""}">
+ <button class="stb" data-as="${x.id}" aria-label="${esc(u("setStatus"))}: ${esc(u("st"+x.st))}">${esc(u("st"+x.st))}</button>
+ ${showSys?`<button class="atx" data-h="${x.sys}"><span class="asys">${esc(a?t(a.n):"")}</span>${esc(x.text)}</button>`:`<textarea class="ain" rows="1" data-at="${x.id}" aria-label="${esc(u("actions"))}">${esc(x.text)}</textarea>`}
+ ${showSys?`<span class="aown">${esc(x.owner||"—")}</span>`:`<input class="aown" data-ao="${x.id}" value="${esc(x.owner)}" placeholder="${esc(u("owner"))}" aria-label="${esc(u("owner"))}">`}
+ ${showSys?`<span class="adue">${late?`<b>${esc(u("overdue"))}</b> `:""}${esc(fmtD(x.due))}</span>`:`<input class="adue" type="date" data-adue="${x.id}" value="${esc(x.due)}" aria-label="${esc(u("due"))}">`}
+ ${showSys?"":`<button class="adel" data-ad="${x.id}" aria-label="${esc(u("del"))}">×</button>`}</li>`}
+function planView(){const td=today(),open=S.acts.filter(x=>x.st!==2),late=open.filter(x=>x.due&&x.due<td).length,done=S.acts.length-open.length;
+ $("#pstats").innerHTML=`<span><b>${open.length}</b> ${esc(u("openN"))}</span><span class="${late?"bad":""}"><b>${late}</b> ${esc(u("overdueN"))}</span><span><b>${done}</b> ${esc(u("doneN"))}</span>`;
+ $("#plist").innerHTML=open.length?sortActs(open).map(x=>actRow(x,true)).join(""):`<li class="empty">${esc(u("noOpen"))}</li>`;}
+function actsView(){const el=$("#alist");if(!el)return;const mine=S.acts.filter(x=>x.sys===S.cur);el.innerHTML=mine.length?sortActs(mine.filter(x=>x.st!==2)).concat(mine.filter(x=>x.st===2)).map(x=>actRow(x,false)).join(""):`<li class="empty">${esc(u("noActs"))}</li>`;}
+function uzView(id){const topics=(UZMAP[M.key]||{})[id];if(!topics)return"";if(!isUz())return `<p class="uzhint">${esc(u("uzHint"))}</p>`;
+ return `<section class="card uz"><h3>${esc(u("uzTitle"))}</h3>${topics.map(k=>{const n=UZ[k];return `<div class="uzb"><div class="sub">${esc(t(n.h))}</div><ul>${n.b.map(b=>`<li>${esc(t(b))}</li>`).join("")}</ul><p class="src">${n.s.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(" · ")}</p></div>`}).join("")}<p class="disc">${esc(u("uzDisc"))}</p></section>`}
+function area(){
+ const a=ar(S.cur),r=rec(a.id),p=pct(a.id);
+ $("#area").innerHTML=`<div class="head"><div><h2>${esc(t(a.n))}</h2><p>${esc(t(a.p))}</p></div><div class="meter"><div><i style="width:${p}%"></i></div><span>${esc(a.line?u("support"):u("value"))} · ${p}% ${esc(u("filled"))}</span></div></div>
+ <div class="ctl card">
+  <div class="mat"><div class="lbl" id="mat-l">${esc(u("maturity"))}</div><div class="seg" role="group" aria-labelledby="mat-l">${[1,2,3,4,5].map(n=>`<button class="sg" data-s="${n}" aria-pressed="${r.s===n}"><b>${n}</b><span>${esc(u("lvl"+n))}</span></button>`).join("")}</div><div class="segl" id="segl">${r.s?r.s+" · "+esc(u("lvl"+r.s)):esc(u("unrated"))}</div></div>
+  <div class="own"><label for="o-${a.id}">${esc(u("owner"))}</label><input id="o-${a.id}" data-o="1" value="${esc(r.o)}" placeholder="${esc(t(a.r[0]).replace(/^[^:]*:\s*/,""))}"></div>
+  <div class="own"><label for="d-${a.id}">${esc(u("review"))}</label><input id="d-${a.id}" type="date" data-d="1" value="${esc(r.d)}"></div>
+ </div>
+ <div class="grid">
+  <section class="card"><h3>${esc(u("runs"))}</h3><ul class="proc">${a.pr.map(x=>`<li>${esc(t(x))}</li>`).join("")}</ul><div class="sub">${esc(u("roles"))}</div><div class="roles">${a.r.map(x=>`<span>${esc(t(x))}</span>`).join("")}</div></section>
+  <section class="card"><h3>${esc(u("kpis"))}</h3><div class="scroll"><table class="stack"><thead><tr><th>${esc(u("kpi"))}</th><th>${esc(u("how"))}</th><th>${esc(u("typ"))}</th><th>${esc(u("current"))}</th><th>${esc(u("target"))}</th></tr></thead><tbody>${a.k.map((k,i)=>`<tr><td class="k" data-l="${esc(u("kpi"))}">${esc(t(k[0]))}</td><td data-l="${esc(u("how"))}">${esc(t(k[1]))}</td><td class="t" data-l="${esc(u("typ"))}">${esc(t(k[2]))}</td><td data-l="${esc(u("current"))}"><input id="c-${a.id}-${i}" data-c="${i}" value="${esc(r.c[i])}" aria-label="${esc(u("current"))}: ${esc(t(k[0]))}"></td><td data-l="${esc(u("target"))}"><input id="t-${a.id}-${i}" data-t="${i}" value="${esc(r.t[i])}" aria-label="${esc(u("target"))}: ${esc(t(k[0]))}"></td></tr>`).join("")}</tbody></table></div></section>
+  <section class="card"><h3>${esc(u("tpl"))}</h3>${a.f.map((f,i)=>`<div class="fld"><label for="f-${a.id}-${i}">${esc(t(f))}</label><textarea id="f-${a.id}-${i}" data-f="${i}">${esc(r.f[i])}</textarea></div>`).join("")}</section>
+  <section class="card"><h3>${esc(u("prompts"))}</h3><div id="prs"></div><p class="disc">${esc(u("disc"))}</p></section>
+ </div>
+ <section class="card actcard"><div class="ahead"><div><h3>${esc(u("actions"))}</h3><p>${esc(u("actLede"))}</p></div></div>
+  <div class="aform"><input id="actText" placeholder="${esc(u("actPh"))}" aria-label="${esc(u("actPh"))}"><input id="actOwner" placeholder="${esc(u("owner"))}" aria-label="${esc(u("owner"))}" value="${esc(r.o)}"><input id="actDue" type="date" aria-label="${esc(u("due"))}" value="${addDays(14)}"><button class="btn solid" id="actAdd">${esc(u("addAct"))}</button></div>
+  <ul class="alist" id="alist"></ul></section>
+ ${uzView(a.id)}`;
+ actsView();
+ prompts();
+}
+function prompts(){const a=ar(S.cur);$("#prs").innerHTML=a.q.map((q,i)=>{const txt=esc(fill(t(q),a.id)).split(esc(u("notset"))).join(`<span class="miss">${esc(u("notset"))}</span>`);return `<div class="pr"><p>${txt}</p><button class="btn" data-q="${i}">${esc(u("copy"))}</button></div>`}).join("");}
+function refresh(){chips();draw();total();health();const p=pct(S.cur),m=$(".meter");if(m){m.querySelector("i").style.width=p+"%";m.querySelector("span").textContent=`${ar(S.cur).line?u("support"):u("value")} · ${p}% ${u("filled")}`}}
+function open(id,scroll){S.cur=id;save();chips();draw();area();if(scroll)$("#area").scrollIntoView({behavior:"smooth",block:"start"});}
+function all(){texts();prof();chips();draw();total();health();planView();area();}
+
+function md(){let o=`# ${S.p.company||"—"} · ${u("title")}\n\n`;PF.forEach(([k,l])=>o+=`- ${u(l)}: ${S.p[k]||"—"}\n`);
+ A.forEach(a=>{const r=rec(a.id);o+=`\n## ${t(a.n)} (${pct(a.id)}%)\n${t(a.p)}\n\n- ${u("maturity")} ${r.s?r.s+"/5 "+u("lvl"+r.s):u("unrated")}\n- ${u("owner")}: ${r.o||"—"}\n- ${u("review")}: ${r.d||"—"}\n\n`;a.f.forEach((f,i)=>o+=`- ${t(f)}: ${r.f[i].trim()||"—"}\n`);o+=`\n${u("kpis")} (${u("current")} → ${u("target")}):\n`;a.k.forEach((k,i)=>o+=`- ${t(k[0])}: ${r.c[i].trim()||"—"} → ${r.t[i].trim()||"—"}\n`);const ac=S.acts.filter(x=>x.sys===a.id);if(ac.length){o+=`\n${u("actions")}:\n`;sortActs(ac).forEach(x=>o+=`- [${x.st===2?"x":" "}] ${x.text} (${u("st"+x.st)}; ${x.owner||"—"}; ${x.due||"—"})\n`)}});return o;}
+function scores(){return A.map(a=>{const r=rec(a.id);return `- ${t(a.n)}: ${r.s?r.s+"/5 ("+u("lvl"+r.s)+")":u("unrated")}`}).join("\n")}
+
+document.addEventListener("input",e=>{const el=e.target;if(!el.dataset)return;S.touched=true;
+ if(el.dataset.p){const was=isUz();S.p[el.dataset.p]=el.value;save();if(el.dataset.p==="country"&&was!==isUz())area();else if($("#prs"))prompts();return}
+ if(el.dataset.at||el.dataset.ao||el.dataset.adue){const x=S.acts.find(z=>z.id===(el.dataset.at||el.dataset.ao||el.dataset.adue));if(x){if(el.dataset.at)x.text=el.value;else if(el.dataset.ao)x.owner=el.value;else x.due=el.value;save();planView()}return}
+ const r=rec(S.cur);
+ if(el.dataset.f!==undefined){r.f[+el.dataset.f]=el.value;save();prompts();refresh();return}
+ if(el.dataset.t!==undefined){r.t[+el.dataset.t]=el.value;save();refresh();return}
+ if(el.dataset.c!==undefined){r.c[+el.dataset.c]=el.value;save();refresh();return}
+ if(el.dataset.o){r.o=el.value;save();return}
+ if(el.dataset.d){r.d=el.value;save();return}
+});
+function addAct(){const tx=$("#actText");if(!tx||!tx.value.trim()){tx&&tx.focus();return}S.acts.push({id:uid(),sys:S.cur,text:tx.value.trim(),owner:$("#actOwner").value.trim(),due:$("#actDue").value,st:0});S.touched=true;save();tx.value="";actsView();planView();tx.focus()}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="actText"){e.preventDefault();addAct()}});
+$("#restoreFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="atlas"||j.key!==M.key||!j.data||!j.data.a)throw 0;S=Object.assign({lang:S.lang,cur:A[0].id,p:{},a:{},acts:[]},j.data,{sample:false,touched:true});if(!Array.isArray(S.acts))S.acts=[];if(!ar(S.cur))S.cur=A[0].id;save();all();toast(u("restored"))}catch(err){toast(u("badfile"))}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.classList.contains("chip"))return open(b.dataset.id,false);
+ if(b.dataset.h)return open(b.dataset.h,true);
+ if(b.dataset.as){const x=S.acts.find(z=>z.id===b.dataset.as);if(x){x.st=(x.st+1)%3;S.touched=true;save();actsView();planView()}return}
+ if(b.dataset.ad){S.acts=S.acts.filter(z=>z.id!==b.dataset.ad);S.touched=true;save();actsView();planView();return}
+ if(b.id==="actAdd")return addAct();
+ if(b.dataset.s){const r=rec(S.cur),n=+b.dataset.s;r.s=r.s===n?0:n;S.touched=true;save();document.querySelectorAll(".sg").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.s===r.s));$("#segl").textContent=r.s?r.s+" · "+u("lvl"+r.s):u("unrated");refresh();return}
+ if(b.dataset.q!==undefined){const a=ar(S.cur);return copy(withCountry(fill(t(a.q[+b.dataset.q]),a.id)));}
+ if(b.id==="l-en"||b.id==="l-ru"){const nl=b.id.slice(2);if(nl===S.lang)return;S.lang=nl;if(S.sample&&!S.touched)loadSample();save();all();return}
+ if(b.id==="clearAll"){S.p={};S.a={};S.acts=[];S.sample=false;S.touched=true;save();all();toast(u("cleared"));return}
+ if(b.id==="copyAll")return copy(md());
+ if(b.id==="askAll")return copy(withCountry(fill(u("askPrompt")))+"\n\n"+md());
+ if(b.id==="askFix")return copy(withCountry(fill(u("askFixP").replace("{scores}",scores()))));
+ if(b.id==="backup"){const txt=JSON.stringify({app:"atlas",key:M.key,v:2,saved:new Date().toLocaleString(),data:S},null,1);
+  if(inFrame)return copy(txt,u("noDl"));
+  try{const url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),x=document.createElement("a");x.href=url;x.download=`atlas-${M.key}-${(S.p.company||"backup").replace(/[^\w-]+/g,"-")}.json`;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);toast(u("savedB"))}catch(err){copy(txt,u("noDl"))}return}
+ if(b.id==="restore")return $("#restoreFile").click();
+ if(b.id==="print"){if(inFrame)return toast(u("noPrint"));try{window.print()}catch(err){toast(u("noPrint"))}return}
+});
+all();
+}
+</script>
+</body>
+</html>
