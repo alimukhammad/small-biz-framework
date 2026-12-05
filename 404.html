@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-title-en="Page not found | Business Maps" data-title-ru="Страница не найдена | Business Maps">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Business Maps</title>
+<script>
+// Old map addresses moved into /app/. Send visitors straight to the new address.
+(function () {
+  var m = location.pathname.match(/\/(executive|people-hr|operations|finance|marketing)\.html$/);
+  if (m) location.replace("/app/" + m[1] + ".html" + location.search + location.hash);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="hd">
+ <div class="wrap">
+  <a class="mark" href="/" aria-label="Business Maps home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="0" y="14" width="34" height="6" fill="#000"/><circle cx="9" cy="17" r="6" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="25" cy="17" r="6" fill="#fff" stroke="#000" stroke-width="3"/></svg>Business Maps</a>
+  <a class="hcta" href="/app/executive.html"><span class="en">Start free</span><span class="ru">Начать бесплатно</span></a>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="ru" aria-pressed="false">RU</button></div>
+ </div>
+</header>
+<main>
+ <section class="end" style="border-bottom:0">
+  <div class="wrap">
+   <div>
+    <h2><span class="en">This page isn't here.</span><span class="ru">Такой страницы нет.</span></h2>
+    <p class="note"><span class="en">The address may be mistyped, or the page may have moved. All five maps are one click away.</span><span class="ru">Возможно, адрес набран с ошибкой или страница переехала. Все пять карт — в одном клике.</span></p>
+   </div>
+   <div class="ctas"><a class="b k xl" href="/"><span class="en">Go to the home page</span><span class="ru">На главную</span></a><a class="b xl" href="/#maps"><span class="en">See all maps</span><span class="ru">Все карты</span></a></div>
+  </div>
+ </section>
+</main>
+<footer class="ft">
+ <div class="wrap">
+  <p>© 2026 Business Maps, maps.grader.uz</p>
+  <nav aria-label="All maps"><a href="/executive/">Executive</a><a href="/people-hr/">People &amp; HR</a><a href="/operations/">Operations</a><a href="/finance/">Finance</a><a href="/marketing/">Marketing</a></nav>
+ </div>
+</footer>
+<script src="/assets/site.js"></script>
+</body>
+</html>
